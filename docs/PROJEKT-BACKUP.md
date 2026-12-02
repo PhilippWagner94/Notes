@@ -21,14 +21,13 @@ app/src/
   lib/vorlagen.ts      Liste/Kategorie aus Vorlage, Vorschläge aus Vorlage und früheren Listen
   lib/importieren.ts   Claude-Datei als neueste Fassung (Haken und eigene Punkte bleiben), Vorschauzeilen
   lib/merge.ts         Zusammenführen (Punkte einzeln, Grabsteine, PIN je Person)
-  lib/pin.ts           PIN-Hash (PBKDF2, Web Crypto)
   lib/githubSync.ts    lesen → zusammenführen → schreiben mit sha
   lib/datei.ts         Dateiformat *.notizen.json
   lib/weltreise.ts     Token und Person aus Weltreise übernehmen
   lib/datum.ts         Countdown, Datumsformate
-  store/store.ts       Zustand, Aktionen, Entsperren
+  store/store.ts       Zustand, Aktionen
   store/sync.ts        automatischer Abgleich (Start, nach Änderung 2 s, sichtbar alle 30 s)
-  components/          ui.tsx (aus Weltreise), Pin.tsx, Eintraege.tsx, Fehlergrenze.tsx
+  components/          ui.tsx (aus Weltreise), Privat.tsx, Eintraege.tsx, Fehlergrenze.tsx
   features/            start, bereich (Bereich + Kategorie), liste, suche, archiv, mehr
 ```
 
@@ -59,6 +58,10 @@ app/src/
 - **Vorschläge** in Checklisten: aus der Vorlage und aus früheren Listen derselben Vorlage bzw. Kategorie (★), fehlende Abschnitte werden angelegt.
 - **Import von Claude** (`von: "claude"`): gilt als neueste Fassung, Haken und eigene Punkte bleiben, entfernte Claude-Punkte verschwinden, Vorschau mit Listentiteln. Format: `docs/IMPORT-FORMAT.md`.
 - 52 Tests, Browser-Test mit zwei Handys für Einkauf, Zuweisen, Vorlagen, Vorschläge und Import.
+
+### 0.2.1 – PIN entfernt (02.12.2026)
+- Die PIN musste nach jedem App-Start neu eingegeben werden; gewünscht war nur, dass ein Handy fest einer Person gehört. Deshalb: keine PIN mehr, „Ich bin …“ gilt dauerhaft, Wechseln nur in „Mehr“ nach Eintippen des Namens. Das Feld `pins` bleibt im Format, ungenutzt.
+- **Learning:** Auf dem iPhone überlebt Zustand im Speicher keinen App-Wechsel. Alles, was „bis auf Weiteres“ gelten soll, gehört in `localStorage`, nicht in eine Variable.
 
 ### Offen / nächste Schritte
 - Phase 3 (vor 05.02.2027): Karibik-Checklisten als private Importdatei, Deep-Links, Prompt für den Weltreise-Chat. Vorher auf dem iPhone prüfen, wie sich Links zwischen zwei Home-Bildschirm-Apps verhalten.

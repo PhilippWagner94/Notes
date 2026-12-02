@@ -1,15 +1,13 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PinFestlegen } from '../../components/Pin';
 import { bestaetige, Button, Card, List, Page, Row, Section, Sheet, TextField, useToast } from '../../components/ui';
 import { FARBE, NAME, PERSONEN, type Person, type Zustand } from '../../core/typen';
 import { alsDatei, DateiFehler, dateiname, leseDateiMitKopf } from '../../lib/datei';
 import { claudeFassung, vorschauZeilen, type VorschauZeile } from '../../lib/importieren';
 import { vorWann } from '../../lib/datum';
 import { REPO, SyncFehler, testeVerbindung } from '../../lib/githubSync';
-import { hatPin, pinPruefen, pinZurueckgesetzt } from '../../lib/pin';
 import { leseWeltreise } from '../../lib/weltreise';
-import { holeDaten, pinSpeichern, setzeEinstellungen, uebernehmen, useDaten, useEinstellungen, vorschau } from '../../store/store';
+import { holeDaten, setzeEinstellungen, uebernehmen, useDaten, useEinstellungen, vorschau } from '../../store/store';
 import { jetztAbgleichen, tageBisAblauf, useSync } from '../../store/sync';
 
 async function teilen(von: Person | undefined): Promise<string> {
@@ -115,84 +113,6 @@ function GithubAbgleich({ zeige }: { zeige: (t: string) => void }) {
   );
 }
 
-/** PIN ändern (mit alter PIN), neu festlegen oder für jemanden zurücksetzen. */
-function PinVerwaltung({ zeige }: { zeige: (t: string) => void }) {
-  const z = useDaten();
-  const { ich } = useEinstellungen();
-  const [aendern, setAendern] = useState<'pruefen' | 'neu' | null>(null);
-  const [alt, setAlt] = useState('');
-  if (!ich) return null;
-  const eigene = z.pins[ich];
-  const andere = PERSONEN.find((p) => p !== ich)!;
-  return (
-    <>
-      <List>
-        <Row
-          title={`Deine PIN (${NAME[ich]})`}
-          sub={hatPin(eigene) ? `gesetzt am ${new Date(eigene!.gesetzt).toLocaleDateString('de-DE')}` : 'keine PIN, der private Bereich ist offen'}
-          onClick={() => setAendern(hatPin(eigene) ? 'pruefen' : 'neu')}
-          right={hatPin(eigene) ? 'ändern' : 'festlegen'}
-        />
-        {hatPin(eigene) ? (
-          <Row
-            title="Meine PIN entfernen"
-            onClick={async () => {
-              const p = window.prompt('Zum Entfernen bitte deine PIN eingeben');
-              if (p === null) return;
-              if (!(await pinPruefen(p, eigene))) return zeige('Falsche PIN.');
-              pinSpeichern(ich, pinZurueckgesetzt(ich));
-              zeige('PIN entfernt.');
-            }}
-          />
-        ) : null}
-        {hatPin(z.pins[andere]) ? (
-          <Row
-            title={`PIN von ${NAME[andere]} zurücksetzen`}
-            sub={`Nur, wenn ${NAME[andere]} sie vergessen hat. ${NAME[andere]} bekommt einen Hinweis.`}
-            onClick={() => {
-              if (!bestaetige(`PIN von ${NAME[andere]} wirklich zurücksetzen?`)) return;
-              pinSpeichern(andere, pinZurueckgesetzt(ich));
-              zeige(`PIN von ${NAME[andere]} zurückgesetzt.`);
-            }}
-          />
-        ) : null}
-      </List>
-      <Sheet offen={!!aendern} onClose={() => (setAendern(null), setAlt(''))} titel={aendern === 'pruefen' ? 'Alte PIN' : 'Neue PIN'}>
-        {aendern === 'pruefen' ? (
-          <div className="pin-box">
-            <input
-              className="pin-feld"
-              type="password"
-              inputMode="numeric"
-              value={alt}
-              autoFocus
-              onChange={(e) => setAlt(e.target.value.replace(/\D/g, ''))}
-            />
-            <Button
-              block
-              onClick={async () => {
-                if (await pinPruefen(alt, eigene)) setAendern('neu');
-                else zeige('Falsche PIN.');
-                setAlt('');
-              }}
-            >
-              Weiter
-            </Button>
-          </div>
-        ) : aendern === 'neu' ? (
-          <PinFestlegen
-            person={ich}
-            onFertig={() => {
-              setAendern(null);
-              zeige('PIN gespeichert.');
-            }}
-          />
-        ) : null}
-      </Sheet>
-    </>
-  );
-}
-
 export default function MehrPage() {
   const daten = useDaten();
   const { ich } = useEinstellungen();
@@ -200,6 +120,7 @@ export default function MehrPage() {
   const eingabe = useRef<HTMLInputElement>(null);
   const [import_, setImport] = useState<{ zustand: Zustand; claude: boolean; zeilen: VorschauZeile[]; neu: number; geaendert: number; geloescht: number } | null>(null);
   const [wechseln, setWechseln] = useState(false);
+  const [bestaetigung, setBestaetigung] = useState('');
 
   const einlesen = async (f: File | undefined) => {
     if (!f) return;
@@ -228,9 +149,6 @@ export default function MehrPage() {
 
       <Section title="Automatischer Abgleich" />
       <GithubAbgleich zeige={zeige} />
-
-      <Section title="Privater Bereich" />
-      <PinVerwaltung zeige={zeige} />
 
       <Section title="Datei (Sicherung oder Import von Claude)" />
       <Card kind="soft">
@@ -263,22 +181,32 @@ export default function MehrPage() {
         <Row title="Version" right={__APP_VERSION__} />
         <Row title="Auf diesem Handy" right={ich ? NAME[ich] : '–'} onClick={() => setWechseln(!wechseln)} />
       </List>
-      {wechseln ? (
+      {wechseln && ich ? (
         <Card kind="warn">
-          <p style={{ marginTop: 0 }}>Person wechseln? Danach siehst du den privaten Bereich der anderen Person (mit deren PIN).</p>
-          <div className="btn-row">
-            {PERSONEN.filter((p) => p !== ich).map((p) => (
-              <Button
-                key={p}
-                onClick={() => {
-                  setzeEinstellungen({ ich: p });
-                  setWechseln(false);
-                }}
-              >
-                Ich bin {NAME[p]}
-              </Button>
-            ))}
-          </div>
+          {PERSONEN.filter((p) => p !== ich).map((p) => (
+            <div key={p}>
+              <p style={{ marginTop: 0 }}>
+                Dieses Handy gehört <b>{NAME[ich]}</b>. Zum Wechseln bitte <b>{NAME[p]}</b> eintippen. Danach ist hier der private Bereich von {NAME[p]} zu
+                sehen.
+              </p>
+              <TextField label={`Name eintippen: ${NAME[p]}`} value={bestaetigung} onChange={setBestaetigung} />
+              <div className="btn-row">
+                <Button
+                  disabled={bestaetigung.trim().toLowerCase() !== NAME[p].toLowerCase()}
+                  onClick={() => {
+                    setzeEinstellungen({ ich: p });
+                    setWechseln(false);
+                    setBestaetigung('');
+                  }}
+                >
+                  Wechseln zu {NAME[p]}
+                </Button>
+                <Button kind="secondary" onClick={() => (setWechseln(false), setBestaetigung(''))}>
+                  Abbrechen
+                </Button>
+              </div>
+            </div>
+          ))}
         </Card>
       ) : null}
       <p className="muted small">

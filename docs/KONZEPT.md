@@ -1,6 +1,6 @@
 # Notizen – Konzept
 
-Stand: 02.12.2026 · Status: Phase 1 und 2 umgesetzt (Version 0.2.0), siehe `docs/PROJEKT-BACKUP.md`
+Stand: 02.12.2026 · Status: Phase 1 und 2 umgesetzt (Version 0.2.1), siehe `docs/PROJEKT-BACKUP.md`
 
 Gemeinsame Listen- und Notizen-App für Philipp und Franzi. Einkaufsliste, Checklisten für Urlaub und Hochzeit, Vergleiche (Hausbesichtigung), Merklisten und je ein privater Bereich.
 
@@ -26,15 +26,12 @@ Inhalte, die schon existieren (Karibik-Checklisten, später die Hochzeitsliste),
 - **Farben** wie in Weltreise: **Philipp grün** (`#2f9e44`), **Franzi blau** (`#1c7ed6`). Die App selbst ist terrakotta, damit sie sich von beiden abhebt. Jeder Punkt zeigt, wer ihn angelegt hat (farbiger Punkt bzw. Rand) und wer ihn abgehakt hat (Haken in dessen Farbe).
 - **Token und „Ich bin“ aus Weltreise übernehmen**: Beide Apps laufen unter `philippwagner94.github.io` und teilen sich im Browser den `localStorage`. Beim Einrichten bietet die App deshalb an, Token und Person aus `weltreise:einstellungen:v1` zu übernehmen. **Einschränkung iPhone:** Jede Home-Bildschirm-App hat dort ihren eigenen Speicher, die Übernahme klappt also nur, wenn beide Apps im selben Browser (bzw. auf Android) laufen. Sonst den Token einmal von Hand einfügen.
 
-### PIN als Sichtschutz
-Ziel ist nur, versehentliches Hineinschauen zu verhindern, keine echte Verschlüsselung.
-
-- **Einrichten**: Wird eine Person ausgewählt, für die es noch keine PIN gibt, fragt die App „PIN für Philipp festlegen?“ mit **Später** als Option. Franzi legt ihre PIN also erst fest, wenn sie sich selbst zum ersten Mal auswählt. Philipp kann beim Testen „Später“ tippen, falls er versehentlich Franzi wählt.
-- **Speicherort**: Die PIN wird nicht im Klartext gespeichert, sondern als Hash (PBKDF2 über Web Crypto, mit Salt) im gemeinsamen Zustand. Damit liegt sie auch in `Apps_privat` und gilt auf jedem Gerät: Philipps PIN funktioniert auch auf Franzis Handy und umgekehrt.
-- **Abfrage**: beim Umschalten auf eine Person mit PIN und beim Öffnen des privaten Bereichs. Danach bleibt der Bereich entsperrt, bis die App 5 Minuten im Hintergrund war.
-- **Sichtbarkeit**: Der private Bereich der anderen Person erscheint gar nicht, auch nicht in Suche, Startseite oder „Fällig“.
-- **PIN vergessen**: In den Einstellungen zurücksetzen (mit Bestätigung). Die betroffene Person sieht danach einen Hinweis „Deine PIN wurde am … zurückgesetzt“.
-- **Ehrlich gesagt**: Die privaten Inhalte stehen im Repo im Klartext. Für euch ist das so gewollt.
+### Privater Bereich ohne PIN (seit 0.2.1)
+Ursprünglich gab es eine PIN als Sichtschutz. Sie musste aber nach jedem App-Start neu eingegeben werden (iOS beendet Home-Bildschirm-Apps im Hintergrund), das war lästig. Gewünscht war eigentlich nur, dass ein Handy fest einer Person gehört.
+- Die Auswahl „Ich bin …“ bei der Einrichtung gilt dauerhaft für dieses Handy.
+- Den privaten Bereich der anderen Person sieht man gar nicht, auch nicht in Suche oder Startseite.
+- Wechseln geht nur über **Mehr › Auf diesem Handy** und erst, nachdem man den Namen der anderen Person eingetippt hat.
+- Das Feld `pins` bleibt im Datenformat, damit ältere Stände lesbar bleiben, wird aber nicht mehr benutzt.
 
 ## 3. Aufbau
 
@@ -102,7 +99,7 @@ Feste Auswahllisten (Abteilungen, Feldarten, Emojis für Vorlagen) kommen aus `d
 |---|---|
 | 🏠 Start | angepinnte Listen, **Fällig** (überfällig, diese Woche), zuletzt geändert, Countdown zu Stichtagen (Hochzeit, Urlaub) |
 | 📋 Gemeinsam | Kategorien und Listen |
-| 🔒 Privat | Bereich der eingestellten Person (PIN) |
+| 🔒 Privat | Bereich der Person, der das Handy gehört |
 | 🔎 Suche | über Titel und Punkte, inklusive Archiv, ohne fremden privaten Bereich |
 | ⋯ Mehr | Archiv, Vorlagen, Datei einlesen/teilen, Abgleich, Einstellungen |
 

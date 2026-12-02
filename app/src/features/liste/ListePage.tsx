@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { EmojiWahl } from '../../components/Eintraege';
-import { PrivatSchutz } from '../../components/Pin';
+import { PrivatSchutz } from '../../components/Privat';
 import { Einkauf } from './Einkauf';
 import { vorschlaegeFuer, vorschlaegeUebernehmen, type Vorschlag } from '../../lib/vorlagen';
 import { bestaetige, Button, Card, Check, ChipAuswahl, Empty, Page, SelectField, Sheet, TextArea, TextField } from '../../components/ui';

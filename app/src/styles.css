@@ -700,24 +700,6 @@ button.link {
   fill: #2f9e44;
   font-weight: 700;
 }
-.pin-box {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-width: 320px;
-  margin: 0 auto;
-  text-align: center;
-}
-.pin-feld {
-  font-size: 28px;
-  letter-spacing: 0.4em;
-  text-align: center;
-  padding: 10px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--text);
-}
 .suchfeld {
   width: 100%;
   font-size: 17px;

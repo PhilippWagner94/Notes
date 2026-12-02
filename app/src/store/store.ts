@@ -1,10 +1,9 @@
 import { useSyncExternalStore } from 'react';
-import { LEER, type BereichId, type Kategorie, type Liste, type ListenTyp, type Person, type PinEintrag, type Zustand } from '../core/typen';
+import { LEER, type BereichId, type Kategorie, type Liste, type ListenTyp, type Person, type Zustand } from '../core/typen';
 import { listenUnter, neueKategorie, neueListe, type Akteur } from '../lib/listen';
 import { kategorieAusVorlage, listeAusVorlage } from '../lib/vorlagen';
 import type { KategorieVorlage, ListenVorlage } from '../data/vorlagen';
 import { grabsteineAufraeumen, zusammenfuehren, type MergeErgebnis } from '../lib/merge';
-import { SPERRE_NACH_MS } from '../lib/pin';
 
 // Speicher: ein JSON-Objekt in localStorage (Muster aus Weltreise/Japanisch).
 // Alle Apps unter philippwagner94.github.io teilen sich den localStorage → Schlüssel mit Präfix „notizen:“.
@@ -18,8 +17,6 @@ export interface Einstellungen {
   token?: string;
   tokenAblauf?: string;
   letzterAbgleich?: string;
-  /** Frage nach einer PIN für diese Person schon beantwortet („Später“) */
-  pinGefragt?: Partial<Record<Person, boolean>>;
 }
 
 function lies<T>(key: string, fallback: T): T {
@@ -76,7 +73,6 @@ export const holeDaten = () => daten;
 export const holeEinstellungen = () => einstellungen;
 
 export function setzeEinstellungen(teil: Partial<Einstellungen>) {
-  if (teil.ich && teil.ich !== einstellungen.ich) sperren();
   einstellungen = { ...einstellungen, ...teil };
   localStorage.setItem(KEY_EINST, JSON.stringify(einstellungen));
   melde();
@@ -172,34 +168,6 @@ export function kategorieAusVorlageAnlegen(v: KategorieVorlage, ziel: { bereich:
   speichereDaten({ ...daten, kategorien: [...daten.kategorien, ...e.kategorien], listen: [...daten.listen, ...e.listen] });
   lokalGeaendert();
   return e.kategorien[0].id;
-}
-
-// ---------- PIN ----------
-
-export function pinSpeichern(p: Person, e: PinEintrag) {
-  speichereDaten({ ...daten, pins: { ...daten.pins, [p]: e } });
-  lokalGeaendert();
-}
-
-// Entsperrt bleibt nur im Speicher (nach Neustart der App wieder gesperrt).
-let entsperrt: Partial<Record<Person, boolean>> = {};
-let verstecktSeit: number | undefined;
-
-export function sperren() {
-  entsperrt = {};
-  melde();
-}
-export function entsperren(p: Person) {
-  entsperrt = { ...entsperrt, [p]: true };
-  melde();
-}
-export const useEntsperrt = () => useSyncExternalStore(abonniere, () => entsperrt);
-
-if (typeof document !== 'undefined') {
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') verstecktSeit = Date.now();
-    else if (verstecktSeit && Date.now() - verstecktSeit > SPERRE_NACH_MS) sperren();
-  });
 }
 
 // ---------- Abgleich und Dateien ----------

@@ -2,15 +2,13 @@ import { ListeZeile } from '../../components/Eintraege';
 import { bestaetige, Button, Empty, List, Page, Row, Section } from '../../components/ui';
 import { BEREICH_NAME } from '../../core/typen';
 import { darfSehen, listenUnter, pfad } from '../../lib/listen';
-import { hatPin } from '../../lib/pin';
-import { kategorieAendern, kategorieLoeschen, useDaten, useEinstellungen, useEntsperrt } from '../../store/store';
+import { kategorieAendern, kategorieLoeschen, useDaten, useEinstellungen } from '../../store/store';
 
 export default function ArchivPage() {
   const z = useDaten();
   const { ich } = useEinstellungen();
-  const offen = useEntsperrt();
   if (!ich) return null;
-  const sichtbar = (b: string) => darfSehen(b as never, ich) && (b === 'gemeinsam' || !hatPin(z.pins[ich]) || !!offen[ich]);
+  const sichtbar = (b: string) => darfSehen(b as never, ich);
   const kategorien = z.kategorien
     .filter((k) => k.archiviert && !k.geloescht && sichtbar(k.bereich) && !pfad(z, k.elternId).some((p) => p.geloescht))
     .sort((a, b) => (b.archiviert ?? '').localeCompare(a.archiviert ?? ''));

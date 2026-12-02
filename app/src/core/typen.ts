@@ -84,6 +84,7 @@ export interface Liste extends Basis {
   von?: 'claude';
 }
 
+/** Aus 0.1/0.2 (PIN-Sichtschutz), seit 0.2.1 nicht mehr genutzt. Bleibt im Format, damit ältere Stände lesbar bleiben. */
 export interface PinEintrag {
   hash: string;
   salt: string;

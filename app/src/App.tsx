@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { HashRouter, NavLink, Navigate, Route, Routes } from 'react-router-dom';
-import { PinFrage } from './components/Pin';
 import { Button, Card } from './components/ui';
 import { FARBE, NAME, PERSONEN, type Person } from './core/typen';
 import { leseWeltreise } from './lib/weltreise';
@@ -11,7 +10,7 @@ import ListePage from './features/liste/ListePage';
 import MehrPage from './features/mehr/MehrPage';
 import StartPage from './features/start/StartPage';
 import SuchePage from './features/suche/SuchePage';
-import { setzeEinstellungen, useDaten, useEinstellungen } from './store/store';
+import { setzeEinstellungen, useEinstellungen } from './store/store';
 import { jetztAbgleichen, starteAutoSync, tageBisAblauf, useSync } from './store/sync';
 
 /** Beim ersten Öffnen: Wer benutzt dieses Handy? Wenn möglich alles aus Weltreise übernehmen. */
@@ -24,7 +23,7 @@ function Einrichtung() {
   return (
     <div className="start">
       <h1>📝 Notizen</h1>
-      <p>Unsere gemeinsamen Listen und Notizen. Wer benutzt dieses Handy?</p>
+      <p>Unsere gemeinsamen Listen und Notizen. Wer benutzt dieses Handy? Die Auswahl gilt dauerhaft für dieses Handy.</p>
       {weltreise?.ich ? (
         <Card kind="soft">
           <p style={{ marginTop: 0 }}>
@@ -46,19 +45,12 @@ function Einrichtung() {
 }
 
 export default function App() {
-  const { ich, token, tokenAblauf, pinGefragt, letzterAbgleich } = useEinstellungen();
-  const daten = useDaten();
+  const { ich, token, tokenAblauf } = useEinstellungen();
   const sync = useSync();
   useEffect(() => {
     if (ich) starteAutoSync();
   }, [ich]);
   if (!ich) return <Einrichtung />;
-  // PIN-Frage erst nach dem ersten Abgleich, damit eine schon vorhandene PIN vom anderen Handy nicht überschrieben wird
-  const ersterAbgleichLaeuft = !!token && (sync.status === 'laeuft' || sync.status === 'ok') && !letzterAbgleich;
-  if (!daten.pins[ich] && !pinGefragt?.[ich]) {
-    if (ersterAbgleichLaeuft) return <div className="start"><p>Lade euren gemeinsamen Stand …</p></div>;
-    return <PinFrage person={ich} />;
-  }
   const tage = tageBisAblauf(tokenAblauf);
   const warnung = sync.status === 'fehler' || (token && tage !== undefined && tage <= 30);
   const tabs = [

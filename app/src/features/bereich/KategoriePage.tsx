@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { EmojiWahl, KategorieZeile, ListeZeile, NeuSheet } from '../../components/Eintraege';
-import { PrivatSchutz } from '../../components/Pin';
+import { PrivatSchutz } from '../../components/Privat';
 import { bestaetige, Button, Card, Empty, List, Page, Section, Sheet, TextField } from '../../components/ui';
 import { BEREICH_NAME, type Kategorie } from '../../core/typen';
 import { kategorienIn, listenIn, listenUnter, pfad, tauscheSortierung } from '../../lib/listen';

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { KategorieZeile, ListeZeile, NeuSheet } from '../../components/Eintraege';
-import { PrivatSchutz } from '../../components/Pin';
+import { PrivatSchutz } from '../../components/Privat';
 import { Button, Empty, List, Page, Section } from '../../components/ui';
 import { BEREICH_NAME, type BereichId } from '../../core/typen';
 import { kategorienIn, listenIn } from '../../lib/listen';

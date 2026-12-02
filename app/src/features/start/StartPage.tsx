@@ -4,27 +4,22 @@ import { Card, Empty, List, Page, Section } from '../../components/ui';
 import { FARBE, NAME } from '../../core/typen';
 import { countdown, datumKurz, vorWann } from '../../lib/datum';
 import { abhaken, angepinnt, darfSehen, zugewiesen, zuletztGeaendert } from '../../lib/listen';
-import { listeAendern, useDaten, useEinstellungen, useEntsperrt } from '../../store/store';
+import { listeAendern, useDaten, useEinstellungen } from '../../store/store';
 import { useSync } from '../../store/sync';
-import { hatPin } from '../../lib/pin';
 
 export default function StartPage() {
   const z = useDaten();
   const { ich, token, letzterAbgleich } = useEinstellungen();
-  const offen = useEntsperrt();
   const sync = useSync();
   if (!ich) return null;
-  // Privates nur zeigen, wenn es keine PIN gibt oder der Bereich gerade entsperrt ist
-  const privatSichtbar = !hatPin(z.pins[ich]) || !!offen[ich];
-  const pins = angepinnt(z, ich).filter((l) => privatSichtbar || l.bereich === 'gemeinsam');
-  const zuletzt = zuletztGeaendert(z, ich, 6, privatSichtbar).filter((l) => !pins.includes(l));
+  const pins = angepinnt(z, ich);
+  const zuletzt = zuletztGeaendert(z, ich, 6).filter((l) => !pins.includes(l));
   const stichtage = z.kategorien
-    .filter((k) => k.stichtag && !k.geloescht && !k.archiviert && darfSehen(k.bereich, ich) && (privatSichtbar || k.bereich === 'gemeinsam'))
+    .filter((k) => k.stichtag && !k.geloescht && !k.archiviert && darfSehen(k.bereich, ich))
     .map((k) => ({ k, cd: countdown(k.stichtag!.datum) }))
     .filter((x) => x.cd)
     .sort((a, b) => a.k.stichtag!.datum.localeCompare(b.k.stichtag!.datum));
-  const meine = zugewiesen(z, ich, privatSichtbar);
-  const reset = z.pins[ich];
+  const meine = zugewiesen(z, ich);
   return (
     <Page
       title={
@@ -33,12 +28,6 @@ export default function StartPage() {
         </>
       }
     >
-      {reset && !reset.hash && reset.zurueckgesetztVon && reset.zurueckgesetztVon !== ich ? (
-        <Card kind="warn">
-          Deine PIN wurde am {new Date(reset.gesetzt).toLocaleDateString('de-DE')} von {NAME[reset.zurueckgesetztVon]} zurückgesetzt.{' '}
-          <Link to="/mehr">Neue PIN festlegen</Link>
-        </Card>
-      ) : null}
       {!token ? (
         <Card kind="soft">
           Noch kein Abgleich eingerichtet. <Link to="/mehr">In „Mehr“ den Token eintragen</Link>, dann seht ihr beide dieselben Listen.
