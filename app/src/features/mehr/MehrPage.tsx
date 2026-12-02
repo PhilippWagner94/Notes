@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { PinFestlegen } from '../../components/Pin';
 import { bestaetige, Button, Card, List, Page, Row, Section, Sheet, TextField, useToast } from '../../components/ui';
 import { FARBE, NAME, PERSONEN, type Person, type Zustand } from '../../core/typen';
-import { alsDatei, DateiFehler, dateiname, leseDatei } from '../../lib/datei';
+import { alsDatei, DateiFehler, dateiname, leseDateiMitKopf } from '../../lib/datei';
+import { claudeFassung, vorschauZeilen, type VorschauZeile } from '../../lib/importieren';
 import { vorWann } from '../../lib/datum';
 import { REPO, SyncFehler, testeVerbindung } from '../../lib/githubSync';
 import { hatPin, pinPruefen, pinZurueckgesetzt } from '../../lib/pin';
@@ -197,16 +198,20 @@ export default function MehrPage() {
   const { ich } = useEinstellungen();
   const [toast, zeige] = useToast();
   const eingabe = useRef<HTMLInputElement>(null);
-  const [import_, setImport] = useState<{ zustand: Zustand; neu: number; geaendert: number; geloescht: number } | null>(null);
+  const [import_, setImport] = useState<{ zustand: Zustand; claude: boolean; zeilen: VorschauZeile[]; neu: number; geaendert: number; geloescht: number } | null>(null);
   const [wechseln, setWechseln] = useState(false);
 
   const einlesen = async (f: File | undefined) => {
     if (!f) return;
     try {
-      const zustand = leseDatei(await f.text());
+      const datei = leseDateiMitKopf(await f.text());
+      const claude = datei.von === 'claude';
+      // Eine Datei von Claude gilt als neueste Fassung (Haken und eigene Punkte bleiben), siehe docs/IMPORT-FORMAT.md
+      const zustand = claude ? claudeFassung(holeDaten(), datei.zustand, new Date().toISOString(), ich ?? 'philipp') : datei.zustand;
       const v = vorschau(zustand);
-      if (v.neu + v.geaendert + v.geloescht === 0) zeige('Alles schon auf dem neuesten Stand.');
-      else setImport({ zustand, neu: v.neu, geaendert: v.geaendert, geloescht: v.geloescht });
+      const zeilen = vorschauZeilen(holeDaten(), v.zustand);
+      if (!zeilen.length && v.neu + v.geaendert + v.geloescht === 0) zeige('Alles schon auf dem neuesten Stand.');
+      else setImport({ zustand, claude, zeilen, neu: v.neu, geaendert: v.geaendert, geloescht: v.geloescht });
     } catch (err) {
       zeige(err instanceof DateiFehler ? err.message : 'Die Datei konnte nicht gelesen werden.');
     } finally {
@@ -283,11 +288,15 @@ export default function MehrPage() {
       <Sheet offen={!!import_} onClose={() => setImport(null)} titel="Datei einlesen">
         {import_ ? (
           <>
-            <p style={{ marginTop: 0 }}>Das würde sich ändern:</p>
+            <p style={{ marginTop: 0 }}>
+              {import_.claude ? 'Neue Fassung von Claude. Eure Haken und selbst ergänzten Punkte bleiben erhalten. ' : ''}Das würde sich ändern:
+            </p>
             <List>
-              {import_.neu ? <Row title="Neu" right={String(import_.neu)} /> : null}
-              {import_.geaendert ? <Row title="Geändert" right={String(import_.geaendert)} /> : null}
-              {import_.geloescht ? <Row title="Gelöscht" right={String(import_.geloescht)} /> : null}
+              {import_.zeilen.slice(0, 12).map((z, i) => (
+                <Row key={i} title={z.titel} sub={z.was === 'kategorie' ? 'Kategorie' : 'Liste'} right={<span className={`chip ${z.art === 'neu' ? '' : z.art === 'geloescht' ? 'red' : 'warn'}`}>{z.art === 'neu' ? 'neu' : z.art === 'geloescht' ? 'gelöscht' : 'geändert'}</span>} />
+              ))}
+              {import_.zeilen.length > 12 ? <Row title={`… und ${import_.zeilen.length - 12} weitere`} /> : null}
+              {!import_.zeilen.length ? <Row title="Nur Kleinigkeiten (z. B. Haken oder PIN)" /> : null}
             </List>
             <div className="btn-row" style={{ marginTop: 12 }}>
               <Button

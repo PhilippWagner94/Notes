@@ -146,13 +146,44 @@ export function neueListe(
 
 // ---------- Ändern von Listen (geben eine neue Liste zurück) ----------
 
-/** Neuer Punkt am Ende seines Abschnitts. */
-export function punktHinzufuegen(l: Liste, a: Akteur, text: string, abschnittId?: string): Liste {
+/** Neuer Punkt am Ende seines Abschnitts. `extra` z. B. für Zuständigkeit, Menge oder Gruppe. */
+export function punktHinzufuegen(l: Liste, a: Akteur, text: string, abschnittId?: string, extra: Partial<Punkt> = {}): Liste {
   const t = text.trim();
   if (!t) return l;
-  const p: Punkt = { id: a.neueId(), text: t, sortierung: naechsteSortierung(l.punkte), ...neuStempel(a), eigen: true };
+  const p: Punkt = { id: a.neueId(), text: t, sortierung: naechsteSortierung(l.punkte), ...neuStempel(a), eigen: true, ...extra };
   if (abschnittId) p.abschnittId = abschnittId;
   return { ...l, ...stempel(a), punkte: [...l.punkte, p] };
+}
+
+const ZUWEISUNG: Record<string, Person | 'beide'> = { philipp: 'philipp', franzi: 'franzi', beide: 'beide', wir: 'beide' };
+
+/**
+ * Liest „@franzi“, „@philipp“ oder „@beide“ aus der Eingabe (Groß-/Kleinschreibung egal, auch abgekürzt ab 2 Buchstaben).
+ * Beispiel: „Heruntergeladen @franzi“ → { text: 'Heruntergeladen', zustaendig: 'franzi' }
+ */
+export function zuweisungLesen(eingabe: string): { text: string; zustaendig?: Person | 'beide' } {
+  let zustaendig: Person | 'beide' | undefined;
+  const text = eingabe
+    .replace(/(^|\s)@([a-zäöü]{2,})\b/gi, (ganz, vor: string, name: string) => {
+      const n = name.toLowerCase();
+      const treffer = Object.keys(ZUWEISUNG).find((k) => k.startsWith(n));
+      if (!treffer) return ganz;
+      zustaendig = ZUWEISUNG[treffer];
+      return vor;
+    })
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return { text, ...(zustaendig ? { zustaendig } : {}) };
+}
+
+/** Offene Punkte, die dieser Person (oder beiden) zugewiesen sind, aus sichtbaren, nicht archivierten Listen. */
+export function zugewiesen(z: Zustand, ich: Person, mitPrivat = true): { liste: Liste; punkt: Punkt }[] {
+  const aus: { liste: Liste; punkt: Punkt }[] = [];
+  for (const l of aktiv(z.listen)) {
+    if (l.archiviert || !darfSehen(l.bereich, ich) || (!mitPrivat && l.bereich !== 'gemeinsam') || versteckt(z, l)) continue;
+    for (const p of sichtbarePunkte(l)) if (!p.erledigt && (p.zustaendig === ich || p.zustaendig === 'beide')) aus.push({ liste: l, punkt: p });
+  }
+  return aus;
 }
 
 export function punktAendern(l: Liste, a: Akteur, id: string, teil: Partial<Omit<Punkt, 'id'>>): Liste {

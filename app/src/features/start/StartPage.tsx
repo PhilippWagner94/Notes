@@ -3,8 +3,8 @@ import { ListeZeile } from '../../components/Eintraege';
 import { Card, Empty, List, Page, Section } from '../../components/ui';
 import { FARBE, NAME } from '../../core/typen';
 import { countdown, datumKurz, vorWann } from '../../lib/datum';
-import { angepinnt, darfSehen, zuletztGeaendert } from '../../lib/listen';
-import { useDaten, useEinstellungen, useEntsperrt } from '../../store/store';
+import { abhaken, angepinnt, darfSehen, zugewiesen, zuletztGeaendert } from '../../lib/listen';
+import { listeAendern, useDaten, useEinstellungen, useEntsperrt } from '../../store/store';
 import { useSync } from '../../store/sync';
 import { hatPin } from '../../lib/pin';
 
@@ -23,6 +23,7 @@ export default function StartPage() {
     .map((k) => ({ k, cd: countdown(k.stichtag!.datum) }))
     .filter((x) => x.cd)
     .sort((a, b) => a.k.stichtag!.datum.localeCompare(b.k.stichtag!.datum));
+  const meine = zugewiesen(z, ich, privatSichtbar);
   const reset = z.pins[ich];
   return (
     <Page
@@ -59,6 +60,27 @@ export default function StartPage() {
             </Link>
           ))}
         </div>
+      ) : null}
+
+      {meine.length ? (
+        <Section title="👤 Dir zugewiesen">
+          <div className="haken-liste abschnitt">
+            {meine.slice(0, 12).map(({ liste: l, punkt: p }) => (
+              <div key={p.id} className="haken" style={{ borderLeftColor: FARBE[p.erstelltVon] }}>
+                <label className="haken-label">
+                  <input type="checkbox" checked={false} onChange={() => listeAendern(l.id, (x, a) => abhaken(x, a, p.id, true))} />
+                  <span>
+                    <span className="punkt-text">{p.text}</span>
+                    <Link className="small muted" to={`/l/${l.id}`}>
+                      {l.emoji ?? '☑️'} {l.titel}
+                      {p.zustaendig === 'beide' ? ' · für beide' : ''}
+                    </Link>
+                  </span>
+                </label>
+              </div>
+            ))}
+          </div>
+        </Section>
       ) : null}
 
       <Section title="📌 Angeheftet">

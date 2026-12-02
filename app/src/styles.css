@@ -758,3 +758,55 @@ button.link {
 .start .btn .farbpunkt {
   border: 2px solid #fff;
 }
+.zustaendig {
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 7px;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.einkauf-eingabe {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.einkauf-eingabe input {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+}
+.einkauf-eingabe .btn {
+  font-size: 22px;
+  padding: 0 18px;
+}
+.vorschlag-chips {
+  margin-bottom: 8px;
+}
+.einkauf-gruppe {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+  cursor: default;
+}
+.einkauf-zeile {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.menge {
+  color: var(--primary);
+}
+.im-wagen {
+  opacity: 0.75;
+  padding-bottom: 10px;
+}
+.haken-label a {
+  text-decoration: none;
+}

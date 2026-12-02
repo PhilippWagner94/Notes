@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BEREICH_NAME, TYP_INFO, type BereichId, type Kategorie, type Liste, type ListenTyp, type Zustand } from '../core/typen';
 import { fortschritt, listenUnter, pfad } from '../lib/listen';
-import { kategorieAnlegen, listeAnlegen } from '../store/store';
+import { KATEGORIE_VORLAGEN, LISTEN_VORLAGEN, listenVorlage } from '../data/vorlagen';
+import { kategorieAnlegen, kategorieAusVorlageAnlegen, listeAnlegen, listeAusVorlageAnlegen } from '../store/store';
 import { Button, ChipAuswahl, Row, Sheet, TextField } from './ui';
 
 export const EMOJIS = ['🛒', '✅', '📝', '🏝️', '🚢', '✈️', '🧳', '💍', '🏠', '🎁', '🎄', '🎂', '🍽️', '🎬', '📚', '💡', '🛋️', '🧹', '🚗', '❤️'];
@@ -92,7 +93,9 @@ export function KategorieZeile({ k, z }: { k: Kategorie; z: Zustand }) {
   );
 }
 
-/** Neue Kategorie oder Liste anlegen. `elternId` gesetzt = wir sind in einer Hauptkategorie (Unterkategorie möglich). */
+type Wahl = `leer:${ListenTyp}` | `vorlage:${string}`;
+
+/** Neue Kategorie oder Liste anlegen, leer oder aus einer Vorlage. In einer Hauptkategorie geht auch eine Unterkategorie. */
 export function NeuSheet({
   offen,
   onClose,
@@ -106,24 +109,37 @@ export function NeuSheet({
 }) {
   const nav = useNavigate();
   const [art, setArt] = useState<'liste' | 'kategorie'>('liste');
-  const [typ, setTyp] = useState<ListenTyp>('checkliste');
+  const [wahl, setWahl] = useState<Wahl>('leer:checkliste');
+  const [katWahl, setKatWahl] = useState<string>('');
   const [name, setName] = useState('');
   const [emoji, setEmoji] = useState<string | undefined>();
   const kategorieErlaubt = !kategorie || !kategorie.elternId;
+  const istKategorie = art === 'kategorie' && kategorieErlaubt;
+  const vorlage = wahl.startsWith('vorlage:') ? listenVorlage(wahl.slice(8)) : undefined;
+  const katVorlage = KATEGORIE_VORLAGEN.find((k) => k.id === katWahl);
+  const vorschlagName = istKategorie ? katVorlage?.name : vorlage?.titel;
+  const fertigName = name.trim() || vorschlagName || '';
+
   const anlegen = () => {
-    const n = name.trim();
-    if (!n) return;
-    if (art === 'kategorie' && kategorieErlaubt) {
-      const k = kategorieAnlegen({ bereich, name: n, emoji, ...(kategorie ? { elternId: kategorie.id } : {}) });
-      nav(`/k/${k.id}`);
+    if (!fertigName) return;
+    if (istKategorie) {
+      const id = katVorlage
+        ? kategorieAusVorlageAnlegen(katVorlage, { bereich, name: fertigName, emoji, ...(kategorie ? { elternId: kategorie.id } : {}) })
+        : kategorieAnlegen({ bereich, name: fertigName, emoji, ...(kategorie ? { elternId: kategorie.id } : {}) }).id;
+      nav(`/k/${id}`);
     } else {
-      const l = listeAnlegen({ bereich, titel: n, typ, emoji, ...(kategorie ? { kategorieId: kategorie.id } : {}) });
+      const ziel = { bereich, ...(kategorie ? { kategorieId: kategorie.id } : {}) };
+      const l = vorlage
+        ? listeAusVorlageAnlegen(vorlage, { ...ziel, titel: fertigName, emoji })
+        : listeAnlegen({ ...ziel, titel: fertigName, typ: wahl.slice(5) as ListenTyp, emoji });
       nav(`/l/${l.id}`);
     }
     setName('');
     setEmoji(undefined);
     onClose();
   };
+
+  const leer: ListenTyp[] = ['checkliste', 'einkauf', 'notiz'];
   return (
     <Sheet offen={offen} onClose={onClose} titel="Neu anlegen">
       {kategorieErlaubt ? (
@@ -136,17 +152,46 @@ export function NeuSheet({
           ]}
         />
       ) : null}
-      {art === 'liste' || !kategorieErlaubt ? (
-        <ChipAuswahl
-          wert={typ}
-          onChange={setTyp}
-          optionen={(Object.keys(TYP_INFO) as ListenTyp[]).filter((t) => TYP_INFO[t].phase1).map((t) => ({ value: t, label: `${TYP_INFO[t].emoji} ${TYP_INFO[t].label}` }))}
-        />
-      ) : null}
-      <TextField label="Name" value={name} onChange={setName} placeholder={art === 'kategorie' ? 'z. B. Hausbesichtigung' : 'z. B. Packliste'} />
+      {istKategorie ? (
+        <>
+          <div className="muted small">Vorlage</div>
+          <div className="chips">
+            <button className={`chip-btn ${!katWahl ? 'on' : ''}`} onClick={() => setKatWahl('')}>
+              📁 Leer
+            </button>
+            {KATEGORIE_VORLAGEN.map((k) => (
+              <button key={k.id} className={`chip-btn ${katWahl === k.id ? 'on' : ''}`} onClick={() => setKatWahl(k.id)}>
+                {k.emoji} {k.name}
+              </button>
+            ))}
+          </div>
+          {katVorlage ? <p className="muted small">{katVorlage.beschreibung}</p> : null}
+        </>
+      ) : (
+        <>
+          <div className="muted small">Leer</div>
+          <div className="chips">
+            {leer.map((t) => (
+              <button key={t} className={`chip-btn ${wahl === `leer:${t}` ? 'on' : ''}`} onClick={() => setWahl(`leer:${t}`)}>
+                {TYP_INFO[t].emoji} {TYP_INFO[t].label}
+              </button>
+            ))}
+          </div>
+          <div className="muted small">Aus Vorlage</div>
+          <div className="chips">
+            {LISTEN_VORLAGEN.filter((v) => v.id !== 'einkauf' && v.id !== 'todo').map((v) => (
+              <button key={v.id} className={`chip-btn ${wahl === `vorlage:${v.id}` ? 'on' : ''}`} onClick={() => setWahl(`vorlage:${v.id}`)}>
+                {v.emoji} {v.titel}
+              </button>
+            ))}
+          </div>
+          {vorlage ? <p className="muted small">{vorlage.beschreibung}</p> : null}
+        </>
+      )}
+      <TextField label="Name" value={name} onChange={setName} placeholder={vorschlagName ?? (istKategorie ? 'z. B. Hausbesichtigung' : 'z. B. App testen')} />
       <EmojiWahl wert={emoji} onChange={setEmoji} />
       <div className="btn-row">
-        <Button onClick={anlegen} disabled={!name.trim()}>
+        <Button onClick={anlegen} disabled={!fertigName}>
           Anlegen
         </Button>
         <Button kind="secondary" onClick={onClose}>

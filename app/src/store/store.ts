@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { LEER, type BereichId, type Kategorie, type Liste, type ListenTyp, type Person, type PinEintrag, type Zustand } from '../core/typen';
 import { listenUnter, neueKategorie, neueListe, type Akteur } from '../lib/listen';
+import { kategorieAusVorlage, listeAusVorlage } from '../lib/vorlagen';
+import type { KategorieVorlage, ListenVorlage } from '../data/vorlagen';
 import { grabsteineAufraeumen, zusammenfuehren, type MergeErgebnis } from '../lib/merge';
 import { SPERRE_NACH_MS } from '../lib/pin';
 
@@ -156,6 +158,20 @@ export function listeSetzen(id: string, teil: Partial<Liste>) {
 
 export function listeLoeschen(id: string) {
   listeSetzen(id, { geloescht: true });
+}
+
+export function listeAusVorlageAnlegen(v: ListenVorlage, ziel: { bereich: BereichId; kategorieId?: string; titel?: string; emoji?: string }): Liste {
+  const l = listeAusVorlage(daten, akteur(), v, ziel);
+  listenSpeichern(l);
+  return l;
+}
+
+/** Legt Kategorie, Unterkategorien und Listen aus einer Vorlage an; liefert die ID der Hauptkategorie. */
+export function kategorieAusVorlageAnlegen(v: KategorieVorlage, ziel: { bereich: BereichId; name?: string; emoji?: string; elternId?: string }): string {
+  const e = kategorieAusVorlage(daten, akteur(), v, ziel);
+  speichereDaten({ ...daten, kategorien: [...daten.kategorien, ...e.kategorien], listen: [...daten.listen, ...e.listen] });
+  lokalGeaendert();
+  return e.kategorien[0].id;
 }
 
 // ---------- PIN ----------

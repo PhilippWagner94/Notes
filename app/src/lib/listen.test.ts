@@ -22,7 +22,9 @@ import {
   tauscheSortierung,
   versteckt,
   wiederverwenden,
+  zugewiesen,
   zuletztGeaendert,
+  zuweisungLesen,
 } from './listen';
 import { akteur, liste, punkt, zustand } from './test-hilfe';
 
@@ -173,5 +175,28 @@ describe('Punkte', () => {
     expect(n.punkte[0].erledigt).toBeUndefined();
     expect(n.punkte[0].abschnittId).toBe(n.abschnitte[0].id);
     expect(n.abschnitte[0].id).not.toBe('v');
+  });
+});
+
+describe('Zuweisen', () => {
+  it('liest @Namen aus der Eingabe', () => {
+    expect(zuweisungLesen('Heruntergeladen @franzi')).toEqual({ text: 'Heruntergeladen', zustaendig: 'franzi' });
+    expect(zuweisungLesen('@Philipp Tickets buchen')).toEqual({ text: 'Tickets buchen', zustaendig: 'philipp' });
+    expect(zuweisungLesen('Ringe abholen @fr')).toEqual({ text: 'Ringe abholen', zustaendig: 'franzi' });
+    expect(zuweisungLesen('Location besichtigen @beide')).toEqual({ text: 'Location besichtigen', zustaendig: 'beide' });
+    expect(zuweisungLesen('Mail an info@hotel.de schicken')).toEqual({ text: 'Mail an info@hotel.de schicken' });
+    expect(zuweisungLesen('Treffen @markus')).toEqual({ text: 'Treffen @markus' });
+  });
+
+  it('zugewiesene offene Punkte für die Startseite', () => {
+    const a = akteur('philipp');
+    let l = liste('test', { titel: 'App testen' });
+    l = punktHinzufuegen(l, a, 'Heruntergeladen', undefined, { zustaendig: 'franzi' });
+    l = punktHinzufuegen(l, a, 'Ausprobieren', undefined, { zustaendig: 'beide' });
+    l = punktHinzufuegen(l, a, 'Fehler melden', undefined, { zustaendig: 'philipp' });
+    l = abhaken(l, a, l.punkte[1].id, true);
+    const z = zustand({ listen: [l, liste('privat', { bereich: 'philipp', punkte: [punkt('x', { zustaendig: 'franzi' })] })] });
+    expect(zugewiesen(z, 'franzi').map((x) => x.punkt.text)).toEqual(['Heruntergeladen']);
+    expect(zugewiesen(z, 'philipp').map((x) => x.punkt.text)).toEqual(['Fehler melden']);
   });
 });

@@ -15,7 +15,11 @@ Stand, Entscheidungen und Konventionen, damit ein neuer Chat nahtlos weitermache
 app/src/
   core/typen.ts        Datenmodell, Personen, Farben, Listentypen
   data/einkauf.ts      feste Einkaufsgruppen (Phase 2)
-  lib/listen.ts        reine Fachlogik: Abfragen, Punkte, Abschnitte, Sortieren, Wiederverwenden, Suche
+  data/vorlagen.ts     allgemeine Listen- und Kategorie-Vorlagen (IDs nie ändern)
+  lib/listen.ts        reine Fachlogik: Abfragen, Punkte, Abschnitte, Sortieren, Wiederverwenden, Suche, Zuweisen (@name)
+  lib/einkauf.ts       Menge lesen, Gruppe raten (Verlauf vor Stichwörtern), Ansicht, Vorschläge, Erledigte leeren
+  lib/vorlagen.ts      Liste/Kategorie aus Vorlage, Vorschläge aus Vorlage und früheren Listen
+  lib/importieren.ts   Claude-Datei als neueste Fassung (Haken und eigene Punkte bleiben), Vorschauzeilen
   lib/merge.ts         Zusammenführen (Punkte einzeln, Grabsteine, PIN je Person)
   lib/pin.ts           PIN-Hash (PBKDF2, Web Crypto)
   lib/githubSync.ts    lesen → zusammenführen → schreiben mit sha
@@ -48,6 +52,13 @@ app/src/
 - Abgleich über `Apps_privat`, Datei teilen/einlesen mit Vorschau.
 - 34 Tests (Merge „beide Handys gleichzeitig“, Listenlogik, PIN, Sync mit nachgebauter API, Datum).
 
+### 0.2.0 – Phase 2 (02.12.2026)
+- **Zuweisen** (Wunsch von Philipp): beim Eintippen „… @franzi“, „@philipp“ oder „@beide“ (ab 2 Buchstaben), sonst im Punkt-Fenster. Marke in Personenfarbe, Filter „Nur mir zugewiesen“, Startseite „Dir zugewiesen“ mit Abhaken.
+- **Einkaufsliste**: Gruppen in Philipps Reihenfolge, Gruppe wird geraten (frühere Wahl vor Stichwörtern), Menge vorne oder hinten („2 Milch“, „Eier 10“), doppelte Artikel nur Menge aktualisieren, „Im Wagen“ unten, „Erledigte leeren“, Vorschläge aus dem Verlauf (auch geleerte Punkte, 90 Tage).
+- **Vorlagen** beim Anlegen: Listen (Vorbereitung, Packliste, Kreuzfahrt, Ausflug, Städtetrip, Umzug, Hausbesichtigung, Hochzeit-Gerüst, Geschenkideen, Anschaffungen, Was wir machen wollen) und Kategorien (Reise, Kreuzfahrt, Umzug).
+- **Vorschläge** in Checklisten: aus der Vorlage und aus früheren Listen derselben Vorlage bzw. Kategorie (★), fehlende Abschnitte werden angelegt.
+- **Import von Claude** (`von: "claude"`): gilt als neueste Fassung, Haken und eigene Punkte bleiben, entfernte Claude-Punkte verschwinden, Vorschau mit Listentiteln. Format: `docs/IMPORT-FORMAT.md`.
+- 52 Tests, Browser-Test mit zwei Handys für Einkauf, Zuweisen, Vorlagen, Vorschläge und Import.
+
 ### Offen / nächste Schritte
-- Phase 2: Einkaufsliste mit Gruppen und Vorschlägen, Vorlagen, Import-Format (`docs/IMPORT-FORMAT.md`).
 - Phase 3 (vor 05.02.2027): Karibik-Checklisten als private Importdatei, Deep-Links, Prompt für den Weltreise-Chat. Vorher auf dem iPhone prüfen, wie sich Links zwischen zwei Home-Bildschirm-Apps verhalten.

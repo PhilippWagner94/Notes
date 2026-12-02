@@ -1,6 +1,6 @@
 # Notizen – Konzept
 
-Stand: 02.12.2026 · Status: Phase 1 umgesetzt (Version 0.1.0), siehe `docs/PROJEKT-BACKUP.md`
+Stand: 02.12.2026 · Status: Phase 1 und 2 umgesetzt (Version 0.2.0), siehe `docs/PROJEKT-BACKUP.md`
 
 Gemeinsame Listen- und Notizen-App für Philipp und Franzi. Einkaufsliste, Checklisten für Urlaub und Hochzeit, Vergleiche (Hausbesichtigung), Merklisten und je ein privater Bereich.
 
@@ -56,7 +56,7 @@ Bereich        Gemeinsam · Philipp privat · Franzi privat
 
 | Typ | Wofür | Besonderheiten |
 |---|---|---|
-| **Checkliste** | Urlaub, Ausflüge, Hochzeit, To-dos, Umzug | Abschnitte, optional Fälligkeit (fest oder relativ zu einem Stichtag), zuständig (Philipp/Franzi/beide), Notiz pro Punkt |
+| **Checkliste** | Urlaub, Ausflüge, Hochzeit, To-dos, Umzug | Abschnitte, optional Fälligkeit (fest oder relativ zu einem Stichtag), zuständig (Philipp/Franzi/beide, beim Eintippen mit „@franzi“), Notiz pro Punkt |
 | **Einkaufsliste** | Einkauf | Menge, Gruppe (feste Liste in Einkaufsreihenfolge: Obst, Gemüse, Brot, Fleisch, Wurst, Käse, Joghurt, Müsli, Backen, Süßes, Tee, Reis, Nudeln, Würzen & Fertiges, Konserven, Hygiene, Salzgebäck, Tiefkühl, Getränke, Sonstiges – `data/einkauf.ts`), Erledigtes rutscht nach unten, „Erledigte leeren“, Vorschläge aus früheren Einkäufen nach Häufigkeit |
 | **Notiz** | Freitext | einfaches Markdown (Überschriften, Listen, fett) |
 | **Vergleich** | Hausbesichtigung, Angebote vergleichen | Felder pro Liste (Text, Zahl, Euro, Ja/Nein, Sterne), jeder Eintrag füllt dieselben Felder, Bewertung pro Person (0–3), Ansicht nebeneinander, beste Bewertung oben |

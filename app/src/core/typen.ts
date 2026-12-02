@@ -99,10 +99,11 @@ export interface Zustand {
 
 export const LEER: Zustand = { kategorien: [], listen: [], pins: {} };
 
-export const TYP_INFO: Record<ListenTyp, { label: string; emoji: string; phase1: boolean }> = {
+export const TYP_INFO: Record<ListenTyp, { label: string; emoji: string; /** in dieser Version anlegbar */
+  phase1: boolean }> = {
   checkliste: { label: 'Checkliste', emoji: '☑️', phase1: true },
   notiz: { label: 'Notiz', emoji: '📝', phase1: true },
-  einkauf: { label: 'Einkaufsliste', emoji: '🛒', phase1: false },
+  einkauf: { label: 'Einkaufsliste', emoji: '🛒', phase1: true },
   vergleich: { label: 'Vergleich', emoji: '⚖️', phase1: false },
   merkliste: { label: 'Merkliste', emoji: '⭐', phase1: false },
   anschaffung: { label: 'Anschaffung', emoji: '🛋️', phase1: false },

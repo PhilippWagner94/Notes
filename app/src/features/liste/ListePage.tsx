@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { EmojiWahl } from '../../components/Eintraege';
 import { PrivatSchutz } from '../../components/Pin';
-import { bestaetige, Button, Card, Check, Empty, Page, SelectField, Sheet, TextArea, TextField } from '../../components/ui';
-import { BEREICH_NAME, FARBE, NAME, TYP_INFO, type Abschnitt, type BereichId, type Liste, type Punkt } from '../../core/typen';
+import { Einkauf } from './Einkauf';
+import { vorschlaegeFuer, vorschlaegeUebernehmen, type Vorschlag } from '../../lib/vorlagen';
+import { bestaetige, Button, Card, Check, ChipAuswahl, Empty, Page, SelectField, Sheet, TextArea, TextField } from '../../components/ui';
+import { BEREICH_NAME, FARBE, NAME, TYP_INFO, type Abschnitt, type BereichId, type Liste, type Person, type Punkt } from '../../core/typen';
 import {
   abhaken,
   abschnittEntfernen,
@@ -21,8 +23,18 @@ import {
   punktVerschieben,
   tauscheSortierung,
   wiederverwenden,
+  zuweisungLesen,
 } from '../../lib/listen';
 import { akteur, listeAendern, listeLoeschen, listenSpeichern, listeSetzen, useDaten, useEinstellungen } from '../../store/store';
+
+/** Kleine Marke „👤 Franzi“ in der Farbe der Person */
+export function Zustaendig({ wer }: { wer: Person | 'beide' }) {
+  return (
+    <span className="zustaendig" style={wer === 'beide' ? undefined : { color: FARBE[wer], borderColor: FARBE[wer] }}>
+      👤 {wer === 'beide' ? 'Beide' : NAME[wer]}
+    </span>
+  );
+}
 
 /** Eingabezeile für neue Punkte. Nach dem Hinzufügen bleibt die Tastatur offen. */
 function NeuerPunkt({ onAdd, platzhalter = 'Neuer Punkt' }: { onAdd: (t: string) => void; platzhalter?: string }) {
@@ -63,6 +75,7 @@ function PunktZeile({ l, p, onBearbeiten }: { l: Liste; p: Punkt; onBearbeiten: 
         <span>
           <span className="punkt-text">{p.text}</span>
           {p.notiz ? <span className="small muted punkt-notiz">{p.notiz}</span> : null}
+          {p.zustaendig && !p.erledigt ? <Zustaendig wer={p.zustaendig} /> : null}
           {p.erledigt && p.erledigtVon ? (
             <span className="small punkt-wer" style={{ color: FARBE[p.erledigtVon] }}>
               ✓ {NAME[p.erledigtVon]}
@@ -81,14 +94,23 @@ function PunktSheet({ l, p, onClose }: { l: Liste; p: Punkt; onClose: () => void
   const [text, setText] = useState(p.text);
   const [notiz, setNotiz] = useState(p.notiz ?? '');
   const [abschnitt, setAbschnitt] = useState(p.abschnittId ?? '');
+  const [wer, setWer] = useState<Person | 'beide' | ''>(p.zustaendig ?? '');
   const speichern = () => {
-    listeAendern(l.id, (x, a) => punktAendern(x, a, p.id, { text: text.trim() || p.text, notiz: notiz.trim() || undefined, abschnittId: abschnitt || undefined }));
+    listeAendern(l.id, (x, a) =>
+      punktAendern(x, a, p.id, { text: text.trim() || p.text, notiz: notiz.trim() || undefined, abschnittId: abschnitt || undefined, zustaendig: wer || undefined }),
+    );
     onClose();
   };
   return (
     <Sheet offen onClose={onClose} titel="Punkt bearbeiten">
       <TextField label="Text" value={text} onChange={setText} />
       <TextArea label="Notiz (optional)" value={notiz} onChange={setNotiz} rows={2} />
+      <div className="muted small">Zuständig</div>
+      <ChipAuswahl<Person | 'beide' | ''>
+        wert={wer}
+        onChange={setWer}
+        optionen={[{ value: '', label: 'niemand' }, { value: 'philipp', label: NAME.philipp }, { value: 'franzi', label: NAME.franzi }, { value: 'beide', label: 'Beide' }]}
+      />
       {l.abschnitte.length ? (
         <SelectField
           label="Abschnitt"
@@ -171,10 +193,64 @@ function AbschnittKopf({ l, s }: { l: Liste; s: Abschnitt }) {
   );
 }
 
+/** Punkte aus der Vorlage und aus früheren Listen auswählen (★ = schon früher benutzt). */
+function VorschlagSheet({ l, vorschlaege, onClose }: { l: Liste; vorschlaege: Vorschlag[]; onClose: () => void }) {
+  const [auswahl, setAuswahl] = useState<string[]>([]);
+  const gruppen = new Map<string, Vorschlag[]>();
+  for (const v of vorschlaege) gruppen.set(v.abschnitt ?? '', [...(gruppen.get(v.abschnitt ?? '') ?? []), v]);
+  return (
+    <Sheet offen onClose={onClose} titel="Vorschläge">
+      {[...gruppen.entries()].map(([titel, vs]) => (
+        <div key={titel}>
+          {titel ? <div className="muted small">{titel}</div> : null}
+          <div className="chips">
+            {vs.map((v) => (
+              <button
+                key={v.text}
+                className={`chip-btn ${auswahl.includes(v.text) ? 'on' : ''}`}
+                onClick={() => setAuswahl(auswahl.includes(v.text) ? auswahl.filter((x) => x !== v.text) : [...auswahl, v.text])}
+              >
+                {v.text}
+                {v.anzahl ? ' ★' : ''}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+      <div className="muted small">★ = in früheren Listen benutzt</div>
+      <div className="btn-row">
+        <Button
+          disabled={!auswahl.length}
+          onClick={() => {
+            listeAendern(l.id, (x, a) => vorschlaegeUebernehmen(x, a, vorschlaege.filter((v) => auswahl.includes(v.text))));
+            onClose();
+          }}
+        >
+          {auswahl.length} hinzufügen
+        </Button>
+        <Button kind="secondary" onClick={() => setAuswahl(auswahl.length === vorschlaege.length ? [] : vorschlaege.map((v) => v.text))}>
+          {auswahl.length === vorschlaege.length ? 'Keine' : 'Alle'}
+        </Button>
+      </div>
+    </Sheet>
+  );
+}
+
 function Checkliste({ l }: { l: Liste }) {
+  const { ich } = useEinstellungen();
   const [ausblenden, setAusblenden] = useState(false);
+  const [filter, setFilter] = useState<'alle' | 'meine'>('alle');
+  const nurMeine = filter === 'meine';
+  const mitZuweisung = l.punkte.some((p) => !p.geloescht && p.zustaendig);
+  const hinzufuegen = (t: string, abschnittId?: string) => {
+    const { text, zustaendig } = zuweisungLesen(t);
+    listeAendern(l.id, (x, a) => punktHinzufuegen(x, a, text, abschnittId, zustaendig ? { zustaendig } : {}));
+  };
   const [punkt, setPunkt] = useState<Punkt | null>(null);
   const [neuerAbschnitt, setNeuerAbschnitt] = useState<string | null>(null);
+  const [vorschlagOffen, setVorschlagOffen] = useState(false);
+  const z = useDaten();
+  const vorschlaege = useMemo(() => (ich ? vorschlaegeFuer(z, l, ich) : []), [z, l, ich]);
   const f = fortschritt(l);
   const gruppen = nachAbschnitten(l);
   return (
@@ -183,19 +259,34 @@ function Checkliste({ l }: { l: Liste }) {
         <span className="muted small">{f.gesamt ? `${f.erledigt} von ${f.gesamt} erledigt` : 'Noch keine Punkte'}</span>
         {f.erledigt ? <Check label="Erledigte ausblenden" checked={ausblenden} onChange={setAusblenden} /> : null}
       </div>
+      {mitZuweisung ? (
+        <ChipAuswahl
+          wert={filter}
+          onChange={setFilter}
+          optionen={[
+            { value: 'alle', label: 'Alle' },
+            { value: 'meine', label: 'Nur mir zugewiesen' },
+          ]}
+        />
+      ) : null}
       {gruppen.map((g, i) => (
         <div key={g.abschnitt?.id ?? `ohne${i}`} className="abschnitt">
           {g.abschnitt ? <AbschnittKopf l={l} s={g.abschnitt} /> : null}
           <div className="haken-liste">
             {g.punkte
-              .filter((p) => !ausblenden || !p.erledigt)
+              .filter((p) => (!ausblenden || !p.erledigt) && (!nurMeine || p.zustaendig === ich || p.zustaendig === 'beide'))
               .map((p) => (
                 <PunktZeile key={p.id} l={l} p={p} onBearbeiten={() => setPunkt(p)} />
               ))}
-            <NeuerPunkt onAdd={(t) => listeAendern(l.id, (x, a) => punktHinzufuegen(x, a, t, g.abschnitt?.id))} />
+            <NeuerPunkt platzhalter={i === 0 ? 'Neuer Punkt (z. B. „… @franzi“)' : undefined} onAdd={(t) => hinzufuegen(t, g.abschnitt?.id)} />
           </div>
         </div>
       ))}
+      {vorschlaege.length ? (
+        <Button small kind="secondary" onClick={() => setVorschlagOffen(true)}>
+          📋 Vorschläge ({vorschlaege.length})
+        </Button>
+      ) : null}
       {neuerAbschnitt === null ? (
         <button className="link abschnitt-neu" onClick={() => setNeuerAbschnitt('')}>
           ＋ Abschnitt (z. B. „Vorher“, „Am Tag“)
@@ -218,6 +309,7 @@ function Checkliste({ l }: { l: Liste }) {
           </button>
         </form>
       )}
+      {vorschlagOffen ? <VorschlagSheet l={l} vorschlaege={vorschlaege} onClose={() => setVorschlagOffen(false)} /> : null}
       {punkt ? <PunktSheet l={l} p={l.punkte.find((x) => x.id === punkt.id) ?? punkt} onClose={() => setPunkt(null)} /> : null}
     </>
   );
@@ -355,7 +447,7 @@ function Inhalt({ l }: { l: Liste }) {
     >
       <div className="muted small brotkrumen">{weg}</div>
       {l.archiviert ? <Card kind="warn">Archiviert. Zum Weiterbenutzen „✎ › Aus dem Archiv holen“ oder „Als neue Liste wiederverwenden“.</Card> : null}
-      {l.typ === 'notiz' ? <Notiz l={l} /> : <Checkliste l={l} />}
+      {l.typ === 'notiz' ? <Notiz l={l} /> : l.typ === 'einkauf' ? <Einkauf l={l} /> : <Checkliste l={l} />}
       {bearbeiten ? <ListeBearbeiten l={l} onClose={() => setBearbeiten(false)} /> : null}
     </Page>
   );
