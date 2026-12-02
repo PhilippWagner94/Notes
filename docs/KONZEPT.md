@@ -1,6 +1,6 @@
 # Notizen – Konzept
 
-Stand: 02.12.2026 · Status: Konzept in Abstimmung, noch kein Code
+Stand: 02.12.2026 · Status: Phase 1 umgesetzt (Version 0.1.0), siehe `docs/PROJEKT-BACKUP.md`
 
 Gemeinsame Listen- und Notizen-App für Philipp und Franzi. Einkaufsliste, Checklisten für Urlaub und Hochzeit, Vergleiche (Hausbesichtigung), Merklisten und je ein privater Bereich.
 
@@ -23,8 +23,8 @@ Inhalte, die schon existieren (Karibik-Checklisten, später die Hochzeitsliste),
 ## 2. Personen, Farben, privater Bereich
 
 - **„Ich bin“**: Beim ersten Start wählt man Philipp oder Franzi. Die Auswahl ist pro Gerät und lässt sich in den Einstellungen etwas versteckt umschalten.
-- **Farben**: jede Person hat eine feste Farbe (z. B. Philipp blau, Franzi rosé). Jeder Punkt zeigt, wer ihn angelegt hat (farbiger Punkt bzw. Rand) und wer ihn abgehakt hat (Haken in dessen Farbe).
-- **Token und „Ich bin“ aus Weltreise übernehmen**: Beide Apps laufen unter `philippwagner94.github.io` und teilen sich den `localStorage`. Beim Einrichten bietet die App deshalb an, Token und Person aus `weltreise:einstellungen:v1` zu übernehmen. Danach ist keine zweite Eingabe nötig.
+- **Farben** wie in Weltreise: **Philipp grün** (`#2f9e44`), **Franzi blau** (`#1c7ed6`). Die App selbst ist terrakotta, damit sie sich von beiden abhebt. Jeder Punkt zeigt, wer ihn angelegt hat (farbiger Punkt bzw. Rand) und wer ihn abgehakt hat (Haken in dessen Farbe).
+- **Token und „Ich bin“ aus Weltreise übernehmen**: Beide Apps laufen unter `philippwagner94.github.io` und teilen sich im Browser den `localStorage`. Beim Einrichten bietet die App deshalb an, Token und Person aus `weltreise:einstellungen:v1` zu übernehmen. **Einschränkung iPhone:** Jede Home-Bildschirm-App hat dort ihren eigenen Speicher, die Übernahme klappt also nur, wenn beide Apps im selben Browser (bzw. auf Android) laufen. Sonst den Token einmal von Hand einfügen.
 
 ### PIN als Sichtschutz
 Ziel ist nur, versehentliches Hineinschauen zu verhindern, keine echte Verschlüsselung.
@@ -57,7 +57,7 @@ Bereich        Gemeinsam · Philipp privat · Franzi privat
 | Typ | Wofür | Besonderheiten |
 |---|---|---|
 | **Checkliste** | Urlaub, Ausflüge, Hochzeit, To-dos, Umzug | Abschnitte, optional Fälligkeit (fest oder relativ zu einem Stichtag), zuständig (Philipp/Franzi/beide), Notiz pro Punkt |
-| **Einkaufsliste** | Einkauf | Menge, Abteilung (feste Liste: Obst & Gemüse, Kühlregal, Brot, Tiefkühl, Getränke, Drogerie, Haushalt, Sonstiges), Erledigtes rutscht nach unten, „Erledigte leeren“, Vorschläge aus früheren Einkäufen nach Häufigkeit |
+| **Einkaufsliste** | Einkauf | Menge, Gruppe (feste Liste in Einkaufsreihenfolge: Obst, Gemüse, Brot, Fleisch, Wurst, Käse, Joghurt, Müsli, Backen, Süßes, Tee, Reis, Nudeln, Würzen & Fertiges, Konserven, Hygiene, Salzgebäck, Tiefkühl, Getränke, Sonstiges – `data/einkauf.ts`), Erledigtes rutscht nach unten, „Erledigte leeren“, Vorschläge aus früheren Einkäufen nach Häufigkeit |
 | **Notiz** | Freitext | einfaches Markdown (Überschriften, Listen, fett) |
 | **Vergleich** | Hausbesichtigung, Angebote vergleichen | Felder pro Liste (Text, Zahl, Euro, Ja/Nein, Sterne), jeder Eintrag füllt dieselben Felder, Bewertung pro Person (0–3), Ansicht nebeneinander, beste Bewertung oben |
 | **Merkliste** | Filme, Serien, Restaurants, Bücher, Ausflugsziele, „Was wir machen wollen“ | optional Link, Bewertung pro Person mit ❤️ **Match** (beide ≥ 2), „gemacht am“ mit kurzer Erinnerung |
@@ -204,7 +204,8 @@ Der Token liegt **nicht** im Zustand, sondern in `notizen:einstellungen:v1` zusa
 1. **Checklisten ziehen um**: In Weltreise bleiben Ablauf, Heute-Ansicht, Kosten und Karte. Packliste, Vorbereitung und „Woran wir denken sollten“ werden in Notizen gepflegt.
    - Notizen-Listen tragen `verknuepfung: { app: 'weltreise', reiseId, tagId }`.
    - Weltreise zeigt am Tag bzw. an der Reise einen Knopf **„Checkliste in Notizen öffnen“** → `…/Notes/#/weltreise/<reiseId>/<tagId>`. Notizen sucht die passende Liste oder bietet an, sie aus der Vorlage „Ausflug“ anzulegen.
-   - Optional zeigt Weltreise „3 offen“ an, indem es nur lesend den Notizen-Speicher (`notizen:daten:v1`) auswertet. Das ist möglich, weil beide Apps denselben Ursprung haben.
+   - Optional zeigt Weltreise „3 offen“ an, indem es nur lesend den Notizen-Speicher (`notizen:daten:v1`) auswertet. Das ist möglich, weil beide Apps denselben Ursprung haben – **auf dem iPhone aber nicht** zwischen zwei Home-Bildschirm-Apps (getrennter Speicher). Dort muss die Zahl entfallen oder aus `Apps_privat` gelesen werden.
+   - **iPhone:** Ein Link aus einer Home-Bildschirm-App öffnet die andere App nicht direkt, sondern Safari. Vor Phase 3 auf dem echten Gerät prüfen; notfalls den Link in Notizen als „In Weltreise öffnen“-Hinweis mit Kopierfunktion lösen.
    - Umzug der bestehenden Karibik-Haken: Ich erzeuge aus dem Weltreise-Stand eine Importdatei für Notizen. Erst danach blendet Weltreise seine eigenen Listen aus (Daten bleiben erhalten).
 2. **Match → planen**: Bei einem ❤️ Match in der Weltreise-Wunschliste gibt es einen Knopf **„In Notizen planen“** → `…/Notes/#/neu?vorlage=urlaub&titel=<Ziel>&wunsch=<id>`. Notizen fragt nach und legt eine Kategorie mit der Urlaubsvorlage an.
 3. Auch umgekehrt: Ein Match in einer Notizen-Merkliste „Ausflugsziele“ kann zu Weltreise als Wunsch springen (später).
@@ -228,8 +229,8 @@ Die Änderungen an Weltreise passieren im Weltreise-Chat bzw. -Repo. Dazu gibt e
 | 5 | Vergleich (Hausbesichtigung), Merkliste mit Match, Anschaffungen, Wunschzettel mit Reservierung | |
 | 6 | wiederkehrende Haushaltsaufgaben, Essensplan → Einkauf, Suche verfeinern | |
 
-## 13. Offene Fragen
+## 13. Entschieden (02.12.2026)
 
-- Farben: welche Farbe für wen?
-- Abteilungen der Einkaufsliste: Reihenfolge wie in eurem Stamm-Supermarkt?
-- Hochzeitsdatum bzw. Zeitraum für die Vorlage (nur relevant für die Fälligkeiten)
+- Farben wie Weltreise: Philipp grün, Franzi blau.
+- Einkaufsgruppen in Philipps Reihenfolge (siehe Abschnitt 4).
+- Hochzeit: Datum und bereits Geplantes kommen **nicht** ins Gerüst, sondern später als private Importdatei bzw. als Stichtag in der App.

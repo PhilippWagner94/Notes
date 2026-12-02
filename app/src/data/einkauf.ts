@@ -1,0 +1,23 @@
+/** Feste Gruppen der Einkaufsliste in der Reihenfolge, in der eingekauft wird (Phase 2). */
+export const EINKAUF_GRUPPEN = [
+  'Obst',
+  'Gemüse',
+  'Brot',
+  'Fleisch',
+  'Wurst',
+  'Käse',
+  'Joghurt',
+  'Müsli',
+  'Backen',
+  'Süßes',
+  'Tee',
+  'Reis',
+  'Nudeln',
+  'Würzen & Fertiges',
+  'Konserven',
+  'Hygiene',
+  'Salzgebäck',
+  'Tiefkühl',
+  'Getränke',
+  'Sonstiges',
+] as const;
