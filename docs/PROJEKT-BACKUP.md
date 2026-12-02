@@ -6,7 +6,7 @@ Stand, Entscheidungen und Konventionen, damit ein neuer Chat nahtlos weitermache
 - Repo: https://github.com/PhilippWagner94/Notes · App: https://philippwagner94.github.io/Notes/
 - Nutzer: Philipp (iPhone, Farbe grün) und Franzi (Android, Farbe blau)
 - Stack: React 18, TypeScript strict, Vite 5, vite-plugin-pwa, Vitest, HashRouter, GitHub Pages über Actions (`.github/workflows/deploy.yml`)
-- Speicher: `localStorage` `notizen:daten:v1` (Zustand), `notizen:einstellungen:v1` (Ich bin, Token, PIN-Frage beantwortet)
+- Speicher: `localStorage` `notizen:daten:v1` (Zustand), `notizen:einstellungen:v1` (Ich bin, Token)
 - Abgleich: `Apps_privat/notizen/notizen.json` über die GitHub-API (`lib/githubSync.ts`, aus Weltreise übernommen)
 - Inhalte mit persönlichen Daten (Karibik-Checklisten, Hochzeit) **nie** ins Repo, nur als `*.notizen.json` direkt an Philipp (steht in `.gitignore`)
 
@@ -20,7 +20,7 @@ app/src/
   lib/einkauf.ts       Menge lesen, Gruppe raten (Verlauf vor Stichwörtern), Ansicht, Vorschläge, Erledigte leeren
   lib/vorlagen.ts      Liste/Kategorie aus Vorlage, Vorschläge aus Vorlage und früheren Listen
   lib/importieren.ts   Claude-Datei als neueste Fassung (Haken und eigene Punkte bleiben), Vorschauzeilen
-  lib/merge.ts         Zusammenführen (Punkte einzeln, Grabsteine, PIN je Person)
+  lib/merge.ts         Zusammenführen (Punkte einzeln, Grabsteine; `pins` nur noch für alte Stände)
   lib/githubSync.ts    lesen → zusammenführen → schreiben mit sha
   lib/datei.ts         Dateiformat *.notizen.json
   lib/weltreise.ts     Token und Person aus Weltreise übernehmen
