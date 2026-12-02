@@ -17,6 +17,7 @@ Beide Apps laufen unter `https://philippwagner94.github.io/`, deshalb reichen Pf
 - Parameter mit `encodeURIComponent` kodieren. `reise` und `titel` sind nur für das Anlegen nötig; Weltreise sollte sie immer mitschicken. Optional `kreuzfahrt=1`, wenn eine neue Reise-Kategorie die Kreuzfahrt-Vorlage bekommen soll.
 - Gibt es die Liste schon (Feld `verknuepfung` in Notizen), öffnet Notizen sie direkt. Sonst bietet Notizen an, sie anzulegen: Tage aus der Vorlage „Ausflug“ in der Unterkategorie „Ausflüge“, Vorbereitung und Packliste werden mit den Listen der Reise-Vorlage verbunden statt doppelt angelegt. Eine vorhandene Kategorie lässt sich auch nachträglich mit der Reise verbinden.
 - Ein Match-Link legt pro Wunsch nur einmal eine Kategorie an; beim zweiten Tippen öffnet er sie.
+- Ist noch nichts verknüpft (z. B. ältere Daten), schlägt Notizen zuerst eine passende vorhandene Kategorie (Name) bzw. Liste (Datum oder Wörter im Titel) zum Verbinden vor. Die Titel in beiden Apps müssen also **nicht** gleich lauten, Weltreise sollte aber Datum und Ort im `titel` mitschicken (z. B. „Mi 10.02. Cozumel“).
 
 ## Links von Notizen nach Weltreise
 

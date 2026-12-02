@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Kategorie } from '../core/typen';
-import { kategorieZumWunsch, offeneZurReise, ortFuerAusflug, weltreiseLink, zielFuer } from './verknuepfung';
+import { aehnlicheKategorie, datumImTitel, kategorieZumWunsch, offeneZurReise, ortFuerAusflug, passendeListe, weltreiseLink, zielFuer } from './verknuepfung';
 import { liste, punkt, zustand } from './test-hilfe';
 
 const kat = (id: string, extra: Partial<Kategorie> = {}): Kategorie => ({
@@ -54,5 +54,31 @@ describe('Verknüpfung mit Weltreise', () => {
       { tagId: 'karibik27-0208', offen: 1 },
       { tagId: 'packliste', offen: 0 },
     ]);
+  });
+});
+
+describe('Vorschläge ohne Verknüpfung (z. B. alte Importfassung)', () => {
+  const ohne = zustand({
+    kategorien: [kat('karibik', { name: 'Karibik-Kreuzfahrt' }), kat('ausfluege', { name: 'Ausflüge', elternId: 'karibik' }), kat('haus', { name: 'Hausbesichtigung' })],
+    listen: [
+      liste('cozumel', { titel: 'Mi 10.02. Cozumel – Chichén Itzá', kategorieId: 'ausfluege' }),
+      liste('ocho', { titel: 'Mo 08.02. Ocho Rios', kategorieId: 'ausfluege' }),
+      liste('pack', { titel: 'Packliste', kategorieId: 'karibik' }),
+      liste('fremd', { titel: 'Mi 10.02. Termin', kategorieId: 'haus' }),
+    ],
+  });
+
+  it('erkennt die Kategorie am Namen', () => {
+    expect(aehnlicheKategorie(ohne, 'Karibik-Kreuzfahrt AIDAdiva')?.id).toBe('karibik');
+    expect(aehnlicheKategorie(ohne, 'Japan 2027')).toBeUndefined();
+  });
+
+  it('erkennt die Liste am Datum, sonst an Wörtern, nur innerhalb der Reise', () => {
+    const k = ohne.kategorien[0];
+    expect(passendeListe(ohne, k, 'Mi 10.02. Cozumel')?.id).toBe('cozumel');
+    expect(passendeListe(ohne, k, '8.2. Jamaika')?.id).toBe('ocho');
+    expect(passendeListe(ohne, k, 'Packliste')?.id).toBe('pack');
+    expect(passendeListe(ohne, k, 'Do 11.02. Belize')).toBeUndefined();
+    expect(datumImTitel('So 14.02. Montego Bay')).toBe('14.02');
   });
 });

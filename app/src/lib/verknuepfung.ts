@@ -55,3 +55,48 @@ export function offeneZurReise(z: Zustand, reiseId: string): { tagId?: string; o
     .filter((l) => aktiv(l) && l.verknuepfung?.reiseId === reiseId)
     .map((l) => ({ tagId: l.verknuepfung?.tagId, offen: l.punkte.filter((p) => aktiv(p) && !p.erledigt).length }));
 }
+
+// ---------- Vorschläge, wenn noch nichts verknüpft ist ----------
+
+const woerter = (t: string) =>
+  new Set(
+    t
+      .toLocaleLowerCase('de')
+      .split(/[^a-zäöüß0-9]+/)
+      .filter((w) => w.length >= 4),
+  );
+
+const gemeinsame = (a: string, b: string) => {
+  const wa = woerter(a);
+  return [...woerter(b)].filter((w) => wa.has(w)).length;
+};
+
+/** Datum wie „10.02.“ oder „8.2.“ aus einem Titel, vereinheitlicht als „10.02“ */
+export function datumImTitel(t: string): string | undefined {
+  const m = /(\d{1,2})\.(\d{1,2})\./.exec(t);
+  return m ? `${m[1].padStart(2, '0')}.${m[2].padStart(2, '0')}` : undefined;
+}
+
+/** Noch nicht verknüpfte gemeinsame Kategorie, deren Name zum Reisetitel passt (z. B. „Karibik-Kreuzfahrt“ ↔ „Karibik-Kreuzfahrt AIDAdiva“). */
+export function aehnlicheKategorie(z: Zustand, reiseTitel: string): Kategorie | undefined {
+  return z.kategorien
+    .filter((k) => aktiv(k) && k.bereich === 'gemeinsam' && !k.elternId && !k.verknuepfung?.reiseId)
+    .map((k) => ({ k, n: gemeinsame(k.name, reiseTitel) }))
+    .filter((x) => x.n > 0)
+    .sort((a, b) => b.n - a.n)[0]?.k;
+}
+
+/** Noch nicht verknüpfte Liste in der Reise-Kategorie, die zum Tag passt: gleiches Datum im Titel, sonst gemeinsame Wörter. */
+export function passendeListe(z: Zustand, reise: Kategorie, titel: string): Liste | undefined {
+  const unter = new Set([reise.id, ...z.kategorien.filter((k) => aktiv(k) && k.elternId === reise.id).map((k) => k.id)]);
+  const kandidaten = z.listen.filter((l) => aktiv(l) && l.kategorieId && unter.has(l.kategorieId) && !l.verknuepfung?.tagId);
+  const datum = datumImTitel(titel);
+  if (datum) {
+    const treffer = kandidaten.filter((l) => datumImTitel(l.titel) === datum);
+    if (treffer.length) return treffer[0];
+  }
+  return kandidaten
+    .map((l) => ({ l, n: gemeinsame(l.titel, titel) }))
+    .filter((x) => x.n > 0)
+    .sort((a, b) => b.n - a.n)[0]?.l;
+}

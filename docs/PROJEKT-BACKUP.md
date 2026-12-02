@@ -76,6 +76,11 @@ app/src/
 - Linkformat und Leseanleitung für Weltreise: `docs/VERBINDUNG-WELTREISE.md`.
 - Gerätekorrektur: Philipp hat Android, Franzi das iPhone.
 
+### 0.3.1 – Verbinden statt doppelt anlegen (02.12.2026)
+- Fall auf Philipps Android: Karibik war nur in der ersten Fassung (ohne `verknuepfung`) eingelesen, der Link aus Weltreise bot deshalb eine **neue** Kategorie an.
+- Jetzt schlägt die Seite zuerst eine passende vorhandene Kategorie vor (gemeinsame Wörter im Namen) und danach die passende Liste (gleiches Datum im Titel, sonst gemeinsame Wörter). Zusätzlich Auswahl jeder anderen Kategorie bzw. Liste. Erst danach „neu anlegen“.
+- **Learning:** Verknüpfung über IDs ist robust, aber alte Daten ohne ID brauchen einen Weg, sich nachträglich zu verbinden. Namen müssen dafür nicht gleich sein.
+
 ### Offen / nächste Schritte
 - Weltreise-Seite umbauen (Prompt an den Weltreise-Chat), danach auf Franzis iPhone testen, ob Links zwischen den Apps funktionieren.
 - Phase 4: Fälligkeiten, Startseite „Fällig“, Hochzeitsliste gemeinsam füllen, .ics-Export. Vorher auf dem iPhone prüfen, wie sich Links zwischen zwei Home-Bildschirm-Apps verhalten.
