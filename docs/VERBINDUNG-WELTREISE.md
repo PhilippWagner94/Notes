@@ -39,7 +39,7 @@ const offen = (reiseId: string, tagId?: string) =>
 
 **Einschränkung iPhone:** Home-Bildschirm-Apps haben dort getrennten Speicher; Weltreise findet die Notizen-Daten dann nicht (`null`). In dem Fall die Zahl einfach weglassen. Auf Android (Chrome) teilen sich installierte Apps derselben Domain den Speicher.
 
-**Einschränkung Links auf dem iPhone:** Ein Link aus einer Home-Bildschirm-App kann Safari statt der anderen App öffnen. Noch auf Franzis iPhone testen.
+**Links auf dem iPhone (getestet 02.12.2026):** Ein Link aus der Weltreise-App öffnet Notizen nicht als eigene App, sondern als Browser-Fenster über Weltreise (Adresse oben, ✕ zum Schließen). Das funktioniert: Die richtige Liste geht auf, Haken lassen sich setzen. Dieses Fenster hat aber seinen **eigenen Speicher** (wie Safari). Damit dort dieselben Daten zu sehen sind und Haken beim anderen ankommen, muss Notizen darin einmal eingerichtet sein (Ich bin + Token); danach gleicht es wie gewohnt über `Apps_privat` ab. Zurück nach Weltreise mit ✕, nicht über „In Weltreise öffnen“ (das würde Weltreise noch einmal im Fenster öffnen). Auf Android öffnen Links die jeweils andere installierte App direkt, in beide Richtungen.
 
 ## Karibik
 
