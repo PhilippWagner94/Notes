@@ -1,6 +1,6 @@
 # Notizen – Konzept
 
-Stand: 02.12.2026 · Status: Phase 1 und 2 umgesetzt (Version 0.2.1), siehe `docs/PROJEKT-BACKUP.md`
+Stand: 02.12.2026 · Status: Phase 1 bis 3 umgesetzt (Version 0.3.0), siehe `docs/PROJEKT-BACKUP.md`
 
 Gemeinsame Listen- und Notizen-App für Philipp und Franzi. Einkaufsliste, Checklisten für Urlaub und Hochzeit, Vergleiche (Hausbesichtigung), Merklisten und je ein privater Bereich.
 
@@ -8,7 +8,7 @@ Gemeinsame Listen- und Notizen-App für Philipp und Franzi. Einkaufsliste, Check
 
 | Thema | Entscheidung |
 |---|---|
-| Geräte | iPhone (Philipp) und Android (Franzi), als PWA vom Home-Bildschirm |
+| Geräte | Android (Philipp) und iPhone (Franzi), als PWA vom Home-Bildschirm |
 | Adresse | `https://philippwagner94.github.io/Notes/` – Repo-Name **nicht mehr ändern** (Learning: neue URL = leerer Speicher) |
 | Name auf dem Handy | „Notizen“ (im Manifest, unabhängig vom Repo-Namen) |
 | Stack | wie Weltreise: React 18, TypeScript strict, Vite 5, vite-plugin-pwa, Vitest, HashRouter, GitHub Pages über Actions |
@@ -207,7 +207,7 @@ Der Token liegt **nicht** im Zustand, sondern in `notizen:einstellungen:v1` zusa
 2. **Match → planen**: Bei einem ❤️ Match in der Weltreise-Wunschliste gibt es einen Knopf **„In Notizen planen“** → `…/Notes/#/neu?vorlage=urlaub&titel=<Ziel>&wunsch=<id>`. Notizen fragt nach und legt eine Kategorie mit der Urlaubsvorlage an.
 3. Auch umgekehrt: Ein Match in einer Notizen-Merkliste „Ausflugsziele“ kann zu Weltreise als Wunsch springen (später).
 
-Die Änderungen an Weltreise passieren im Weltreise-Chat bzw. -Repo. Dazu gibt es einen fertigen Prompt, sobald Phase 3 in Notizen steht.
+Umgesetzt in Notizen 0.3.0, Linkformat und Details: `docs/VERBINDUNG-WELTREISE.md`. Die Änderungen an Weltreise passieren im Weltreise-Chat bzw. -Repo (Prompt ist dort beschrieben).
 
 ## 11. Kalender (Idee, später)
 

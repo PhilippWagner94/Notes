@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { LEER, type BereichId, type Kategorie, type Liste, type ListenTyp, type Person, type Zustand } from '../core/typen';
+import { LEER, type BereichId, type Kategorie, type Liste, type ListenTyp, type Person, type Verknuepfung, type Zustand } from '../core/typen';
 import { listenUnter, neueKategorie, neueListe, type Akteur } from '../lib/listen';
 import { kategorieAusVorlage, listeAusVorlage } from '../lib/vorlagen';
 import type { KategorieVorlage, ListenVorlage } from '../data/vorlagen';
@@ -156,15 +156,22 @@ export function listeLoeschen(id: string) {
   listeSetzen(id, { geloescht: true });
 }
 
-export function listeAusVorlageAnlegen(v: ListenVorlage, ziel: { bereich: BereichId; kategorieId?: string; titel?: string; emoji?: string }): Liste {
-  const l = listeAusVorlage(daten, akteur(), v, ziel);
+export function listeAusVorlageAnlegen(
+  v: ListenVorlage,
+  ziel: { bereich: BereichId; kategorieId?: string; titel?: string; emoji?: string; verknuepfung?: Verknuepfung },
+): Liste {
+  const l = { ...listeAusVorlage(daten, akteur(), v, ziel), ...(ziel.verknuepfung ? { verknuepfung: ziel.verknuepfung } : {}) };
   listenSpeichern(l);
   return l;
 }
 
 /** Legt Kategorie, Unterkategorien und Listen aus einer Vorlage an; liefert die ID der Hauptkategorie. */
-export function kategorieAusVorlageAnlegen(v: KategorieVorlage, ziel: { bereich: BereichId; name?: string; emoji?: string; elternId?: string }): string {
+export function kategorieAusVorlageAnlegen(
+  v: KategorieVorlage,
+  ziel: { bereich: BereichId; name?: string; emoji?: string; elternId?: string; verknuepfung?: Verknuepfung },
+): string {
   const e = kategorieAusVorlage(daten, akteur(), v, ziel);
+  if (ziel.verknuepfung) e.kategorien[0] = { ...e.kategorien[0], verknuepfung: ziel.verknuepfung };
   speichereDaten({ ...daten, kategorien: [...daten.kategorien, ...e.kategorien], listen: [...daten.listen, ...e.listen] });
   lokalGeaendert();
   return e.kategorien[0].id;

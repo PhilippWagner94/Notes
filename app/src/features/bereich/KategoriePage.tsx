@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { EmojiWahl, KategorieZeile, ListeZeile, NeuSheet } from '../../components/Eintraege';
 import { PrivatSchutz } from '../../components/Privat';
+import { weltreiseLink } from '../../lib/verknuepfung';
 import { bestaetige, Button, Card, Empty, List, Page, Section, Sheet, TextField } from '../../components/ui';
 import { BEREICH_NAME, type Kategorie } from '../../core/typen';
 import { kategorienIn, listenIn, listenUnter, pfad, tauscheSortierung } from '../../lib/listen';
@@ -89,7 +90,14 @@ function Inhalt({ k }: { k: Kategorie }) {
         </Button>
       }
     >
-      <div className="muted small brotkrumen">{weg}</div>
+      <div className="muted small brotkrumen">
+        {weg}
+        {weltreiseLink(k.verknuepfung) ? (
+          <a className="weltreise-link" href={weltreiseLink(k.verknuepfung)}>
+            🌍 In Weltreise öffnen
+          </a>
+        ) : null}
+      </div>
       {k.archiviert ? <Card kind="warn">Diese Kategorie ist archiviert. Zurückholen über „Mehr › Archiv“.</Card> : null}
       {k.stichtag ? (
         <Card kind="soft">

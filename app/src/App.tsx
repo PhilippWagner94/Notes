@@ -10,6 +10,7 @@ import ListePage from './features/liste/ListePage';
 import MehrPage from './features/mehr/MehrPage';
 import StartPage from './features/start/StartPage';
 import SuchePage from './features/suche/SuchePage';
+import { NeuAusWunschPage, WeltreisePage } from './features/weltreise/WeltreisePage';
 import { setzeEinstellungen, useEinstellungen } from './store/store';
 import { jetztAbgleichen, starteAutoSync, tageBisAblauf, useSync } from './store/sync';
 
@@ -72,6 +73,9 @@ export default function App() {
           <Route path="/suche" element={<SuchePage />} />
           <Route path="/archiv" element={<ArchivPage />} />
           <Route path="/mehr" element={<MehrPage />} />
+          <Route path="/weltreise/:reiseId" element={<WeltreisePage />} />
+          <Route path="/weltreise/:reiseId/:tagId" element={<WeltreisePage />} />
+          <Route path="/neu" element={<NeuAusWunschPage />} />
           <Route path="*" element={<StartPage />} />
         </Routes>
         <nav className="nav">

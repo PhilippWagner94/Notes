@@ -792,3 +792,10 @@ button.link {
 .haken-label a {
   text-decoration: none;
 }
+.weltreise-link {
+  margin-left: 10px;
+  white-space: nowrap;
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+}

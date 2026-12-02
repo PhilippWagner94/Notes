@@ -31,6 +31,19 @@ export interface Kategorie extends Basis {
   stichtag?: { datum: string; label: string };
   /** ISO-Zeitpunkt, wann archiviert */
   archiviert?: string;
+  /** Verbindung zur Weltreise-App (Reise oder Wunsch), siehe docs/VERBINDUNG-WELTREISE.md */
+  verknuepfung?: Verknuepfung;
+}
+
+/**
+ * Verbindung zur Weltreise-App. `tagId` ist die ID eines Plantags (z. B. „karibik27-0208“)
+ * oder einer der festen Werte „vorbereitung“ und „packliste“.
+ */
+export interface Verknuepfung {
+  app: 'weltreise';
+  reiseId?: string;
+  tagId?: string;
+  wunschId?: string;
 }
 
 export type ListenTyp = 'checkliste' | 'einkauf' | 'notiz' | 'vergleich' | 'merkliste' | 'anschaffung' | 'wunschzettel';
@@ -80,7 +93,7 @@ export interface Liste extends Basis {
   punkte: Punkt[];
   /** Herkunft aus einer Vorlage */
   vorlage?: string;
-  verknuepfung?: { app: 'weltreise'; reiseId: string; tagId?: string; wunschId?: string };
+  verknuepfung?: Verknuepfung;
   von?: 'claude';
 }
 

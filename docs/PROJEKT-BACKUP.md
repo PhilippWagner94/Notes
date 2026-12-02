@@ -4,7 +4,7 @@ Stand, Entscheidungen und Konventionen, damit ein neuer Chat nahtlos weitermache
 
 ## Eckdaten
 - Repo: https://github.com/PhilippWagner94/Notes · App: https://philippwagner94.github.io/Notes/
-- Nutzer: Philipp (iPhone, Farbe grün) und Franzi (Android, Farbe blau)
+- Nutzer: Philipp (Android, Farbe grün) und Franzi (iPhone, Farbe blau)
 - Stack: React 18, TypeScript strict, Vite 5, vite-plugin-pwa, Vitest, HashRouter, GitHub Pages über Actions (`.github/workflows/deploy.yml`)
 - Speicher: `localStorage` `notizen:daten:v1` (Zustand), `notizen:einstellungen:v1` (Ich bin, Token)
 - Abgleich: `Apps_privat/notizen/notizen.json` über die GitHub-API (`lib/githubSync.ts`, aus Weltreise übernommen)
@@ -20,6 +20,7 @@ app/src/
   lib/einkauf.ts       Menge lesen, Gruppe raten (Verlauf vor Stichwörtern), Ansicht, Vorschläge, Erledigte leeren
   lib/vorlagen.ts      Liste/Kategorie aus Vorlage, Vorschläge aus Vorlage und früheren Listen
   lib/importieren.ts   Claude-Datei als neueste Fassung (Haken und eigene Punkte bleiben), Vorschauzeilen
+  lib/verknuepfung.ts  Weltreise-Links: Ziel finden, Ausflüge-Ort, Rücklink, offene Punkte je Reise
   lib/merge.ts         Zusammenführen (Punkte einzeln, Grabsteine; `pins` nur noch für alte Stände)
   lib/githubSync.ts    lesen → zusammenführen → schreiben mit sha
   lib/datei.ts         Dateiformat *.notizen.json
@@ -68,5 +69,13 @@ app/src/
 - Unverändertes erneutes Einlesen meldet „Alles schon auf dem neuesten Stand“.
 - Private Datei `karibik.notizen.json` an Philipp geschickt (nicht im Repo): Kategorie „Karibik-Kreuzfahrt“ (Stichtag 05.02.2027) mit Vorbereitung, Packliste und Unterkategorie „Ausflüge“ (9 Listen mit „Vorher“/„Am Tag“, Montego Bay zusätzlich „Abend zu zweit“). Quelle: Claude-Dokument „Karibik-Kreuzfahrt AIDAdiva Feb 2027 – Ausflugsplan“. IDs: `karibik-<liste>-<nr>` bzw. `karibik-<liste>-a<nr>` für Abschnitte. Für eine neue Fassung dieselben IDs weiterverwenden.
 
+### 0.3.0 – Phase 3: Verbindung zu Weltreise (02.12.2026)
+- Routen `#/weltreise/<reiseId>[/<tagId>]` (öffnet die verbundene Liste/Kategorie oder bietet Anlegen an, Vorbereitung/Packliste werden mit vorhandenen Vorlagen-Listen verbunden) und `#/neu?vorlage=…&titel=…&wunsch=…` für ❤️ Matches (pro Wunsch nur einmal).
+- „🌍 In Weltreise öffnen“ an verbundenen Kategorien und Listen.
+- `verknuepfung` jetzt auch an Kategorien. Karibik-Datei neu mit `karibik27` und Tag-IDs `karibik27-MMTT` ausgeliefert (gleiche Listen-IDs, Haken bleiben).
+- Linkformat und Leseanleitung für Weltreise: `docs/VERBINDUNG-WELTREISE.md`.
+- Gerätekorrektur: Philipp hat Android, Franzi das iPhone.
+
 ### Offen / nächste Schritte
-- Phase 3 (vor 05.02.2027): Deep-Links zwischen Weltreise und Notizen, Prompt für den Weltreise-Chat (Checklisten dort ausblenden). Vorher auf dem iPhone prüfen, wie sich Links zwischen zwei Home-Bildschirm-Apps verhalten.
+- Weltreise-Seite umbauen (Prompt an den Weltreise-Chat), danach auf Franzis iPhone testen, ob Links zwischen den Apps funktionieren.
+- Phase 4: Fälligkeiten, Startseite „Fällig“, Hochzeitsliste gemeinsam füllen, .ics-Export. Vorher auf dem iPhone prüfen, wie sich Links zwischen zwei Home-Bildschirm-Apps verhalten.

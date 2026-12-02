@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { EmojiWahl } from '../../components/Eintraege';
 import { PrivatSchutz } from '../../components/Privat';
+import { weltreiseLink } from '../../lib/verknuepfung';
 import { Einkauf } from './Einkauf';
 import { vorschlaegeFuer, vorschlaegeUebernehmen, type Vorschlag } from '../../lib/vorlagen';
 import { bestaetige, Button, Card, Check, ChipAuswahl, Empty, Page, SelectField, Sheet, TextArea, TextField } from '../../components/ui';
@@ -445,7 +446,14 @@ function Inhalt({ l }: { l: Liste }) {
       }
       zurueck={l.kategorieId ? `/k/${l.kategorieId}` : `/b/${l.bereich}`}
     >
-      <div className="muted small brotkrumen">{weg}</div>
+      <div className="muted small brotkrumen">
+        {weg}
+        {weltreiseLink(l.verknuepfung) ? (
+          <a className="weltreise-link" href={weltreiseLink(l.verknuepfung)}>
+            🌍 In Weltreise öffnen
+          </a>
+        ) : null}
+      </div>
       {l.archiviert ? <Card kind="warn">Archiviert. Zum Weiterbenutzen „✎ › Aus dem Archiv holen“ oder „Als neue Liste wiederverwenden“.</Card> : null}
       {l.typ === 'notiz' ? <Notiz l={l} /> : l.typ === 'einkauf' ? <Einkauf l={l} /> : <Checkliste l={l} />}
       {bearbeiten ? <ListeBearbeiten l={l} onClose={() => setBearbeiten(false)} /> : null}
