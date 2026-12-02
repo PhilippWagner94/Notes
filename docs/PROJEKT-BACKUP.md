@@ -89,7 +89,11 @@ app/src/
 - **Phase 4**: Fälligkeit pro Punkt fest oder relativ zum Stichtag der Kategorie; Abschnitte können einen Abstand haben (Hochzeitsvorlage: 12/9/6/3/1 Monate, 1 Woche, am Tag, 2 Wochen danach), neue Punkte erben ihn. Startseite „📅 Fällig (nächste 14 Tage)“ inklusive Überfälligem. Kalender-Export (.ics) für eine Liste oder eine ganze Kategorie inklusive Stichtag.
 - 66 Tests, Browser-Test mit zwei Handys.
 
+### Hochzeits-Datei (02.12.2026, privat)
+- `hochzeit.notizen.json` an Philipp geschickt (nicht im Repo, Datum und Inhalte nur dort und in der App): Kategorie „Hochzeit“ mit Stichtag, Liste „Checkliste“ (Abschnitte mit Abständen, eigene Punkte von Philipp plus Vorschläge zum Ausdünnen), „Gästeliste“ (leer, Abschnitte), „Dienstleister vergleichen“ (Vergleich).
+- IDs: `hochzeit-<liste>-<nr>`, Abschnitte `hochzeit-<liste>-a<nr>`. Neue Fassungen mit denselben IDs, neue Punkte mit neuen Nummern.
+
 ### Offen / nächste Schritte
 - Weltreise-Seite umbauen (Prompt an den Weltreise-Chat), danach auf Franzis iPhone testen, ob Links zwischen den Apps funktionieren.
-- Hochzeitsliste gemeinsam füllen (Inhalt als private Importdatei, Datum nur in der App).
+- Hochzeitsliste: Rückmeldung von Philipp und Franzi zum Ausdünnen, dann neue Fassung.
 - Phase 5/6: Merkliste mit Match, Anschaffungen, Wunschzettel mit Reservierung, wiederkehrende Haushaltsaufgaben, Essensplan. Vorher auf dem iPhone prüfen, wie sich Links zwischen zwei Home-Bildschirm-Apps verhalten.
