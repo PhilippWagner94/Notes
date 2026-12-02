@@ -46,7 +46,7 @@ Damit auch ein neuer Chat passende Dateien erzeugt. Dieselbe Datei dient als Sic
 | Kategorie | `id`, `bereich` (`gemeinsam`, `philipp`, `franzi`), `name` | `emoji`, `elternId` (höchstens eine Ebene), `stichtag {datum, label}`, `sortierung` |
 | Liste | `id`, `bereich`, `typ` (`checkliste`, `einkauf`, `notiz`), `titel` | `kategorieId`, `emoji`, `vorlage` (ID aus `app/src/data/vorlagen.ts`, für Vorschläge), `abschnitte`, `punkte`, `text` (bei Notiz), `verknuepfung` |
 | Abschnitt | `id`, `titel` | `sortierung` (sonst Reihenfolge in der Datei) |
-| Punkt | `id`, `text` | `abschnittId`, `notiz`, `zustaendig` (`philipp`, `franzi`, `beide`), `menge`, `gruppe` (Einkauf), `sortierung` |
+| Punkt | `id`, `text` | `abschnittId`, `notiz`, `zustaendig` (`philipp`, `franzi`, `beide`), `erledigt` (nur für neue Punkte), `menge`, `gruppe` (Einkauf), `sortierung` |
 
 Zeitstempel (`erstellt`, `geaendert`, …) darf Claude weglassen, die App setzt sie beim Einlesen.
 
@@ -58,7 +58,7 @@ Zeitstempel (`erstellt`, `geaendert`, …) darf Claude weglassen, die App setzt 
 ## Was beim Einlesen passiert (`von: "claude"`)
 - Die Datei gilt als **neueste Fassung**, auch wenn am Handy später etwas geändert wurde (Learning aus Weltreise).
 - Titel, Texte, Abschnitte, Notizen und Zuständigkeiten kommen aus der Datei.
-- **Haken bleiben** immer so, wie sie auf dem Handy sind.
+- **Haken bleiben** immer so, wie sie auf dem Handy sind. Nur bei Punkten, die neu dazukommen, zählt `erledigt: true` aus der Datei (z. B. schon Erledigtes aus der Planung).
 - Punkte, die in der App ergänzt wurden, bleiben erhalten.
 - Punkte, die in einer früheren Fassung von Claude kamen und jetzt fehlen, werden entfernt.
 - Angeheftet, archiviert und die Reihenfolge der Listen bleiben wie auf dem Handy.

@@ -131,7 +131,7 @@ export default function MehrPage() {
       const zustand = claude ? claudeFassung(holeDaten(), datei.zustand, new Date().toISOString(), ich ?? 'philipp') : datei.zustand;
       const v = vorschau(zustand);
       const zeilen = vorschauZeilen(holeDaten(), v.zustand);
-      if (!zeilen.length && v.neu + v.geaendert + v.geloescht === 0) zeige('Alles schon auf dem neuesten Stand.');
+      if (!zeilen.length && (claude || v.neu + v.geaendert + v.geloescht === 0)) zeige('Alles schon auf dem neuesten Stand.');
       else setImport({ zustand, claude, zeilen, neu: v.neu, geaendert: v.geaendert, geloescht: v.geloescht });
     } catch (err) {
       zeige(err instanceof DateiFehler ? err.message : 'Die Datei konnte nicht gelesen werden.');
@@ -224,7 +224,7 @@ export default function MehrPage() {
                 <Row key={i} title={z.titel} sub={z.was === 'kategorie' ? 'Kategorie' : 'Liste'} right={<span className={`chip ${z.art === 'neu' ? '' : z.art === 'geloescht' ? 'red' : 'warn'}`}>{z.art === 'neu' ? 'neu' : z.art === 'geloescht' ? 'gelöscht' : 'geändert'}</span>} />
               ))}
               {import_.zeilen.length > 12 ? <Row title={`… und ${import_.zeilen.length - 12} weitere`} /> : null}
-              {!import_.zeilen.length ? <Row title="Nur Kleinigkeiten (z. B. Haken oder PIN)" /> : null}
+              {!import_.zeilen.length ? <Row title="Nur Kleinigkeiten (z. B. Haken)" /> : null}
             </List>
             <div className="btn-row" style={{ marginTop: 12 }}>
               <Button

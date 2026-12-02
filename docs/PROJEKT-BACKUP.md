@@ -63,5 +63,10 @@ app/src/
 - Die PIN musste nach jedem App-Start neu eingegeben werden; gewünscht war nur, dass ein Handy fest einer Person gehört. Deshalb: keine PIN mehr, „Ich bin …“ gilt dauerhaft, Wechseln nur in „Mehr“ nach Eintippen des Namens. Das Feld `pins` bleibt im Format, ungenutzt.
 - **Learning:** Auf dem iPhone überlebt Zustand im Speicher keinen App-Wechsel. Alles, was „bis auf Weiteres“ gelten soll, gehört in `localStorage`, nicht in eine Variable.
 
+### 0.2.2 – Karibik-Import (02.12.2026)
+- Claude-Dateien übernehmen `erledigt: true` bei **neuen** Punkten (bereits Erledigtes aus der Planung), bestehende Haken bleiben weiter vom Handy.
+- Unverändertes erneutes Einlesen meldet „Alles schon auf dem neuesten Stand“.
+- Private Datei `karibik.notizen.json` an Philipp geschickt (nicht im Repo): Kategorie „Karibik-Kreuzfahrt“ (Stichtag 05.02.2027) mit Vorbereitung, Packliste und Unterkategorie „Ausflüge“ (9 Listen mit „Vorher“/„Am Tag“, Montego Bay zusätzlich „Abend zu zweit“). Quelle: Claude-Dokument „Karibik-Kreuzfahrt AIDAdiva Feb 2027 – Ausflugsplan“. IDs: `karibik-<liste>-<nr>` bzw. `karibik-<liste>-a<nr>` für Abschnitte. Für eine neue Fassung dieselben IDs weiterverwenden.
+
 ### Offen / nächste Schritte
-- Phase 3 (vor 05.02.2027): Karibik-Checklisten als private Importdatei, Deep-Links, Prompt für den Weltreise-Chat. Vorher auf dem iPhone prüfen, wie sich Links zwischen zwei Home-Bildschirm-Apps verhalten.
+- Phase 3 (vor 05.02.2027): Deep-Links zwischen Weltreise und Notizen, Prompt für den Weltreise-Chat (Checklisten dort ausblenden). Vorher auf dem iPhone prüfen, wie sich Links zwischen zwei Home-Bildschirm-Apps verhalten.

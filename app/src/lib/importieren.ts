@@ -7,7 +7,7 @@ import type { Basis, Kategorie, Liste, Person, Punkt, Zustand } from '../core/ty
 /**
  * Bereitet den Inhalt einer Claude-Datei so auf, dass das normale Zusammenführen das gewünschte Ergebnis liefert:
  * - Kategorien und Listen der Datei gelten als neuer (Zeitstempel jetzt); Archiv, Anheften und Reihenfolge bleiben lokal.
- * - Punkte: Text, Abschnitt, Notiz usw. aus der Datei, Haken immer vom Handy.
+ * - Punkte: Text, Abschnitt, Notiz usw. aus der Datei, Haken vom Handy (bei neuen Punkten aus der Datei).
  * - Punkte, die in einer früheren Fassung von Claude kamen und jetzt fehlen, werden entfernt; eigene Punkte bleiben.
  * - Was nicht in der Datei steht (andere Listen), bleibt unberührt. PINs werden nie aus einer Claude-Datei übernommen.
  */
@@ -39,9 +39,10 @@ export function claudeFassung(lokal: Zustand, datei: Zustand, jetzt: string, von
         ...stempel,
         erstellt: a?.erstellt ?? p.erstellt ?? jetzt,
         erstelltVon: a?.erstelltVon ?? p.erstelltVon ?? von,
-        erledigt: a?.erledigt,
-        erledigtVon: a?.erledigtVon,
-        erledigtAm: a?.erledigtAm,
+        // Haken vom Handy; nur bei neuen Punkten zählt der Stand aus der Datei (z. B. schon Erledigtes aus der Planung)
+        erledigt: a ? a.erledigt : p.erledigt,
+        erledigtVon: a ? a.erledigtVon : p.erledigt ? (p.erledigtVon ?? von) : undefined,
+        erledigtAm: a ? a.erledigtAm : p.erledigt ? (p.erledigtAm ?? jetzt) : undefined,
         zustaendig: p.zustaendig ?? a?.zustaendig,
         notiz: p.notiz ?? a?.notiz,
       };

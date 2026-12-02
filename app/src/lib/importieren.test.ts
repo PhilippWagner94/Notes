@@ -82,7 +82,7 @@ describe('minimale Datei von Claude (wie in docs/IMPORT-FORMAT.md)', () => {
           typ: 'checkliste',
           titel: 'Ocho Rios',
           abschnitte: [{ id: 'karibik-ocho-vorher', titel: 'Vorher' }],
-          punkte: [{ id: 'karibik-ocho-1', text: 'Bestätigung einholen', abschnittId: 'karibik-ocho-vorher', zustaendig: 'philipp' }, { id: 'karibik-ocho-2', text: 'Wasserschuhe' }],
+          punkte: [{ id: 'karibik-ocho-1', text: 'Bestätigung einholen', abschnittId: 'karibik-ocho-vorher', zustaendig: 'philipp' }, { id: 'karibik-ocho-2', text: 'Wasserschuhe' }, { id: 'karibik-ocho-3', text: 'Anbieter angefragt', erledigt: true }],
         },
       ],
     });
@@ -94,7 +94,13 @@ describe('minimale Datei von Claude (wie in docs/IMPORT-FORMAT.md)', () => {
     expect(l.punkte.map((p) => [p.text, p.sortierung, p.erstelltVon, p.geaendert])).toEqual([
       ['Bestätigung einholen', 0, 'philipp', JETZT],
       ['Wasserschuhe', 1, 'philipp', JETZT],
+      ['Anbieter angefragt', 2, 'philipp', JETZT],
     ]);
+    // Haken aus der Datei gilt nur für neue Punkte
+    expect(l.punkte[2]).toMatchObject({ erledigt: true, erledigtVon: 'philipp', erledigtAm: JETZT });
+    const offen = { ...l, punkte: l.punkte.map((p) => (p.id === 'karibik-ocho-3' ? { ...p, erledigt: false, erledigtVon: undefined } : p)) };
+    const z2 = zustand({ listen: [offen] });
+    expect(zusammenfuehren(z2, claudeFassung(z2, d.zustand, JETZT, 'philipp')).zustand.listen[0].punkte[2].erledigt).toBe(false);
     expect(l.abschnitte[0]).toMatchObject({ titel: 'Vorher', sortierung: 0 });
   });
 });
