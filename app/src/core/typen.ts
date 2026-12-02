@@ -8,6 +8,18 @@ export const FARBE: Record<Person, string> = { philipp: '#2f9e44', franzi: '#1c7
 
 export type BereichId = 'gemeinsam' | Person;
 
+/**
+ * Zuständig für einen Punkt. „beide“: gemeinsame Aufgabe, ein Haken reicht.
+ * „jeder“: jeder muss es für sich erledigen (z. B. Reisepass prüfen), erst mit beiden Haken erledigt.
+ */
+export type Zustaendig = Person | 'beide' | 'jeder';
+
+/** Haken bzw. Bewertung einer Person mit eigenem Zeitstempel (für das Zusammenführen pro Person). */
+export interface ProPerson<T> {
+  wert: T;
+  am: string;
+}
+
 /** Gemeinsame Felder jedes synchronisierten Datensatzes. */
 export interface Basis {
   id: string;
@@ -52,6 +64,17 @@ export interface Abschnitt {
   id: string;
   titel: string;
   sortierung: number;
+  /** Neue Punkte in diesem Abschnitt sind so viele Tage vor dem Stichtag der Kategorie fällig (negativ = danach). */
+  tageVorStichtag?: number;
+}
+
+/** Feld einer Vergleichsliste (z. B. Kaufpreis). `besser` sagt, welcher Wert in der Tabelle hervorgehoben wird. */
+export interface Feld {
+  id: string;
+  name: string;
+  art: 'text' | 'zahl' | 'euro' | 'janein';
+  einheit?: string;
+  besser?: 'hoch' | 'niedrig';
 }
 
 export interface Punkt {
@@ -71,9 +94,17 @@ export interface Punkt {
   /** Einkauf */
   menge?: string;
   gruppe?: string;
-  /** Checkliste (ab Phase 4) */
+  /** fest (ISO-Datum) oder relativ zum Stichtag der Kategorie */
   faellig?: string | { tageVorStichtag: number };
-  zustaendig?: Person | 'beide';
+  zustaendig?: Zustaendig;
+  /** bei „jeder“: Haken pro Person */
+  erledigtJe?: Partial<Record<Person, ProPerson<boolean>>>;
+  /** Vergleich: Bewertung 0–3 pro Person */
+  bewertung?: Partial<Record<Person, ProPerson<0 | 1 | 2 | 3>>>;
+  /** Vergleich: Werte je Feld-ID */
+  werte?: Record<string, string | number | boolean>;
+  /** Vergleich: verbundene Liste (z. B. Besichtigungs-Checkliste) */
+  listeId?: string;
   /** in der App ergänzt (überlebt das Einlesen einer neuen Fassung von Claude) */
   eigen?: boolean;
 }
@@ -91,6 +122,8 @@ export interface Liste extends Basis {
   text?: string;
   abschnitte: Abschnitt[];
   punkte: Punkt[];
+  /** Vergleich: Felder */
+  felder?: Feld[];
   /** Herkunft aus einer Vorlage */
   vorlage?: string;
   verknuepfung?: Verknuepfung;
@@ -118,7 +151,7 @@ export const TYP_INFO: Record<ListenTyp, { label: string; emoji: string; /** in 
   checkliste: { label: 'Checkliste', emoji: '☑️', phase1: true },
   notiz: { label: 'Notiz', emoji: '📝', phase1: true },
   einkauf: { label: 'Einkaufsliste', emoji: '🛒', phase1: true },
-  vergleich: { label: 'Vergleich', emoji: '⚖️', phase1: false },
+  vergleich: { label: 'Vergleich', emoji: '⚖️', phase1: true },
   merkliste: { label: 'Merkliste', emoji: '⭐', phase1: false },
   anschaffung: { label: 'Anschaffung', emoji: '🛋️', phase1: false },
   wunschzettel: { label: 'Wunschzettel', emoji: '🎁', phase1: false },

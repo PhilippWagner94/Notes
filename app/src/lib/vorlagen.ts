@@ -12,11 +12,13 @@ export function listeAusVorlage(
   ziel: { bereich: BereichId; kategorieId?: string; titel?: string; emoji?: string },
 ): Liste {
   let l: Liste = { ...neueListe(z, a, { bereich: ziel.bereich, kategorieId: ziel.kategorieId, typ: v.typ, titel: ziel.titel?.trim() || v.titel, emoji: ziel.emoji ?? v.emoji }), vorlage: v.id };
+  if (v.felder) l = { ...l, felder: v.felder.map((f) => ({ ...f, id: a.neueId() })) };
   for (const t of v.punkte ?? []) l = punktHinzufuegen(l, a, t);
   for (const s of v.abschnitte ?? []) {
     l = abschnittHinzufuegen(l, a, s.titel);
     const id = l.abschnitte[l.abschnitte.length - 1].id;
-    for (const t of s.punkte) l = punktHinzufuegen(l, a, t, id);
+    if (s.tageVorStichtag !== undefined) l = { ...l, abschnitte: l.abschnitte.map((x) => (x.id === id ? { ...x, tageVorStichtag: s.tageVorStichtag } : x)) };
+    for (const t of s.punkte) l = punktHinzufuegen(l, a, t, id, s.tageVorStichtag !== undefined ? { faellig: { tageVorStichtag: s.tageVorStichtag } } : {});
   }
   return l;
 }

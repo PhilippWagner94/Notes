@@ -72,3 +72,27 @@ describe('grabsteineAufraeumen', () => {
     expect(z.listen[0].punkte.map((x) => x.id)).toEqual(['neu', 'ok']);
   });
 });
+
+describe('„jeder“: beide müssen abhaken', () => {
+  const basis = liste('reise', { punkte: [punkt('pass', { text: 'Reisepass prüfen', zustaendig: 'jeder' })] });
+
+  it('ein Haken reicht nicht, beide Haken = erledigt', () => {
+    const f = abhaken(basis, akteur('franzi', '2026-12-02T09:00:00.000Z'), 'pass', true);
+    expect(f.punkte[0]).toMatchObject({ erledigt: false });
+    expect(f.punkte[0].erledigtJe?.franzi?.wert).toBe(true);
+    const beide = abhaken(f, akteur('philipp', '2026-12-02T09:05:00.000Z'), 'pass', true);
+    expect(beide.punkte[0]).toMatchObject({ erledigt: true, erledigtVon: 'philipp' });
+    const zurueck = abhaken(beide, akteur('franzi', '2026-12-02T09:06:00.000Z'), 'pass', false);
+    expect(zurueck.punkte[0].erledigt).toBe(false);
+  });
+
+  it('gleichzeitig auf zwei Handys abgehakt: nach dem Abgleich erledigt', () => {
+    const f = abhaken(basis, akteur('franzi', '2026-12-02T09:00:00.000Z'), 'pass', true);
+    const p = abhaken(basis, akteur('philipp', '2026-12-02T09:00:01.000Z'), 'pass', true);
+    for (const [a, b] of [[f, p], [p, f]]) {
+      const x = zusammenfuehren(zustand({ listen: [a] }), zustand({ listen: [b] })).zustand.listen[0].punkte[0];
+      expect(x.erledigt).toBe(true);
+      expect(x.erledigtJe?.franzi?.wert && x.erledigtJe?.philipp?.wert).toBe(true);
+    }
+  });
+});

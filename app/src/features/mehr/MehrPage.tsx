@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { bestaetige, Button, Card, List, Page, Row, Section, Sheet, TextField, useToast } from '../../components/ui';
+import { dateiTeilen } from '../../components/teilen';
 import { FARBE, NAME, PERSONEN, type Person, type Zustand } from '../../core/typen';
 import { alsDatei, DateiFehler, dateiname, leseDateiMitKopf } from '../../lib/datei';
 import { claudeFassung, vorschauZeilen, type VorschauZeile } from '../../lib/importieren';
@@ -11,23 +12,7 @@ import { holeDaten, setzeEinstellungen, uebernehmen, useDaten, useEinstellungen,
 import { jetztAbgleichen, tageBisAblauf, useSync } from '../../store/sync';
 
 async function teilen(von: Person | undefined): Promise<string> {
-  const text = JSON.stringify(alsDatei(holeDaten(), von));
-  const datei = new File([text], dateiname(), { type: 'application/json' });
-  if (navigator.canShare?.({ files: [datei] })) {
-    try {
-      await navigator.share({ files: [datei], title: 'Notizen-Daten' });
-      return 'Geteilt.';
-    } catch (e) {
-      if ((e as Error).name === 'AbortError') return '';
-    }
-  }
-  const url = URL.createObjectURL(datei);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = datei.name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-  return 'Datei gespeichert.';
+  return dateiTeilen(dateiname(), JSON.stringify(alsDatei(holeDaten(), von)), 'application/json', 'Notizen-Daten');
 }
 
 const mehrzahl = (n: number, eins: string, viele: string) => `${n} ${n === 1 ? eins : viele}`;

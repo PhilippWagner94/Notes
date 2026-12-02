@@ -44,9 +44,11 @@ Damit auch ein neuer Chat passende Dateien erzeugt. Dieselbe Datei dient als Sic
 |---|---|---|
 | Datei | `format: "notizen"`, `version: 1`, `von: "claude"` | – |
 | Kategorie | `id`, `bereich` (`gemeinsam`, `philipp`, `franzi`), `name` | `emoji`, `elternId` (höchstens eine Ebene), `stichtag {datum, label}`, `sortierung` |
-| Liste | `id`, `bereich`, `typ` (`checkliste`, `einkauf`, `notiz`), `titel` | `kategorieId`, `emoji`, `vorlage` (ID aus `app/src/data/vorlagen.ts`, für Vorschläge), `abschnitte`, `punkte`, `text` (bei Notiz), `verknuepfung` |
-| Abschnitt | `id`, `titel` | `sortierung` (sonst Reihenfolge in der Datei) |
-| Punkt | `id`, `text` | `abschnittId`, `notiz`, `zustaendig` (`philipp`, `franzi`, `beide`), `erledigt` (nur für neue Punkte), `menge`, `gruppe` (Einkauf), `sortierung` |
+| Liste | `id`, `bereich`, `typ` (`checkliste`, `einkauf`, `notiz`, `vergleich`), `titel` | `kategorieId`, `emoji`, `vorlage` (ID aus `app/src/data/vorlagen.ts`, für Vorschläge), `abschnitte`, `punkte`, `text` (bei Notiz), `verknuepfung` |
+| Abschnitt | `id`, `titel` | `sortierung` (sonst Reihenfolge in der Datei), `tageVorStichtag` (neue Punkte sind so viele Tage vor dem Stichtag der Kategorie fällig, negativ = danach) |
+| Punkt | `id`, `text` | `abschnittId`, `notiz`, `zustaendig` (`philipp`, `franzi`, `beide` = einer reicht, `jeder` = beide müssen abhaken), `faellig` (`"2027-05-01"` oder `{ "tageVorStichtag": 90 }`), `erledigt` (nur für neue Punkte), `menge`, `gruppe` (Einkauf), `sortierung` |
+
+Vergleich: Liste mit `felder: [{ id, name, art: "text"|"zahl"|"euro"|"janein", einheit?, besser?: "hoch"|"niedrig" }]`, Punkte mit `werte: { <feldId>: Wert }`. Bewertungen vergibt nur die App.
 
 Zeitstempel (`erstellt`, `geaendert`, …) darf Claude weglassen, die App setzt sie beim Einlesen.
 

@@ -3,6 +3,7 @@ import { ListeZeile } from '../../components/Eintraege';
 import { Card, Empty, List, Page, Section } from '../../components/ui';
 import { FARBE, NAME } from '../../core/typen';
 import { countdown, datumKurz, vorWann } from '../../lib/datum';
+import { faelligBis, heuteIso } from '../../lib/faellig';
 import { abhaken, angepinnt, darfSehen, zugewiesen, zuletztGeaendert } from '../../lib/listen';
 import { listeAendern, useDaten, useEinstellungen } from '../../store/store';
 import { useSync } from '../../store/sync';
@@ -20,6 +21,8 @@ export default function StartPage() {
     .filter((x) => x.cd)
     .sort((a, b) => a.k.stichtag!.datum.localeCompare(b.k.stichtag!.datum));
   const meine = zugewiesen(z, ich);
+  const faellig = faelligBis(z, ich, heuteIso(), 14);
+  const faelligIds = new Set(faellig.map((f) => f.punkt.id));
   return (
     <Page
       title={
@@ -51,10 +54,31 @@ export default function StartPage() {
         </div>
       ) : null}
 
-      {meine.length ? (
+      {faellig.length ? (
+        <Section title="📅 Fällig (nächste 14 Tage)">
+          <div className="haken-liste abschnitt">
+            {faellig.slice(0, 12).map(({ liste: l, punkt: p, datum, ueberfaellig }) => (
+              <div key={p.id} className="haken" style={{ borderLeftColor: FARBE[p.erstelltVon] }}>
+                <label className="haken-label">
+                  <input type="checkbox" checked={false} onChange={() => listeAendern(l.id, (x, a) => abhaken(x, a, p.id, true))} />
+                  <span>
+                    <span className="punkt-text">{p.text}</span>
+                    <Link className="small muted" to={`/l/${l.id}`}>
+                      <span className={`faellig ${ueberfaellig ? 'ueber' : ''}`}>📅 {datumKurz(datum)}</span> · {l.titel}
+                      {p.zustaendig === 'jeder' ? ' · dein Teil' : ''}
+                    </Link>
+                  </span>
+                </label>
+              </div>
+            ))}
+          </div>
+        </Section>
+      ) : null}
+
+      {meine.filter((x) => !faelligIds.has(x.punkt.id)).length ? (
         <Section title="👤 Dir zugewiesen">
           <div className="haken-liste abschnitt">
-            {meine.slice(0, 12).map(({ liste: l, punkt: p }) => (
+            {meine.filter((x) => !faelligIds.has(x.punkt.id)).slice(0, 12).map(({ liste: l, punkt: p }) => (
               <div key={p.id} className="haken" style={{ borderLeftColor: FARBE[p.erstelltVon] }}>
                 <label className="haken-label">
                   <input type="checkbox" checked={false} onChange={() => listeAendern(l.id, (x, a) => abhaken(x, a, p.id, true))} />
@@ -62,7 +86,7 @@ export default function StartPage() {
                     <span className="punkt-text">{p.text}</span>
                     <Link className="small muted" to={`/l/${l.id}`}>
                       {l.emoji ?? '☑️'} {l.titel}
-                      {p.zustaendig === 'beide' ? ' · für beide' : ''}
+                      {p.zustaendig === 'beide' ? ' · für beide' : p.zustaendig === 'jeder' ? ' · jeder für sich' : ''}
                     </Link>
                   </span>
                 </label>

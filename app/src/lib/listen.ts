@@ -1,4 +1,5 @@
-import type { Abschnitt, BereichId, Kategorie, Liste, ListenTyp, Person, Punkt, Zustand } from '../core/typen';
+import type { Abschnitt, BereichId, Kategorie, Liste, ListenTyp, Person, Punkt, Zustaendig, Zustand } from '../core/typen';
+import { PERSONEN } from '../core/typen';
 
 // Reine Fachlogik für Kategorien, Listen und Punkte (ohne Speicher, gut testbar).
 
@@ -155,14 +156,14 @@ export function punktHinzufuegen(l: Liste, a: Akteur, text: string, abschnittId?
   return { ...l, ...stempel(a), punkte: [...l.punkte, p] };
 }
 
-const ZUWEISUNG: Record<string, Person | 'beide'> = { philipp: 'philipp', franzi: 'franzi', beide: 'beide', wir: 'beide' };
+const ZUWEISUNG: Record<string, Zustaendig> = { philipp: 'philipp', franzi: 'franzi', beide: 'beide', wir: 'beide', jeder: 'jeder', jede: 'jeder', jeweils: 'jeder', einzeln: 'jeder' };
 
 /**
- * Liest „@franzi“, „@philipp“ oder „@beide“ aus der Eingabe (Groß-/Kleinschreibung egal, auch abgekürzt ab 2 Buchstaben).
+ * Liest „@franzi“, „@philipp“, „@beide“ (einer reicht) oder „@jeder“ (jeder für sich) aus der Eingabe (Groß-/Kleinschreibung egal, auch abgekürzt ab 2 Buchstaben).
  * Beispiel: „Heruntergeladen @franzi“ → { text: 'Heruntergeladen', zustaendig: 'franzi' }
  */
-export function zuweisungLesen(eingabe: string): { text: string; zustaendig?: Person | 'beide' } {
-  let zustaendig: Person | 'beide' | undefined;
+export function zuweisungLesen(eingabe: string): { text: string; zustaendig?: Zustaendig } {
+  let zustaendig: Zustaendig | undefined;
   const text = eingabe
     .replace(/(^|\s)@([a-zäöü]{2,})\b/gi, (ganz, vor: string, name: string) => {
       const n = name.toLowerCase();
@@ -181,7 +182,7 @@ export function zugewiesen(z: Zustand, ich: Person, mitPrivat = true): { liste: 
   const aus: { liste: Liste; punkt: Punkt }[] = [];
   for (const l of aktiv(z.listen)) {
     if (l.archiviert || !darfSehen(l.bereich, ich) || (!mitPrivat && l.bereich !== 'gemeinsam') || versteckt(z, l)) continue;
-    for (const p of sichtbarePunkte(l)) if (!p.erledigt && (p.zustaendig === ich || p.zustaendig === 'beide')) aus.push({ liste: l, punkt: p });
+    for (const p of sichtbarePunkte(l)) if (fuerMichOffen(p, ich)) aus.push({ liste: l, punkt: p });
   }
   return aus;
 }
@@ -190,8 +191,35 @@ export function punktAendern(l: Liste, a: Akteur, id: string, teil: Partial<Omit
   return { ...l, ...stempel(a), punkte: l.punkte.map((p) => (p.id === id ? { ...p, ...teil, ...stempel(a) } : p)) };
 }
 
+/**
+ * Abhaken. Bei „jeder“ hakt jede Person nur ihren eigenen Teil ab; erledigt ist der Punkt erst, wenn alle abgehakt haben.
+ */
 export function abhaken(l: Liste, a: Akteur, id: string, erledigt: boolean): Liste {
+  const p = l.punkte.find((x) => x.id === id);
+  if (p?.zustaendig === 'jeder') {
+    const erledigtJe = { ...p.erledigtJe, [a.ich]: { wert: erledigt, am: a.jetzt } };
+    return punktAendern(l, a, id, { erledigtJe, ...jederGesamt(erledigtJe, a.ich, a.jetzt) });
+  }
   return punktAendern(l, a, id, erledigt ? { erledigt: true, erledigtVon: a.ich, erledigtAm: a.jetzt } : { erledigt: false, erledigtVon: undefined, erledigtAm: undefined });
+}
+
+/** Gesamtstand eines „jeder“-Punkts aus den Haken pro Person. */
+export function jederGesamt(je: Punkt['erledigtJe'], letzter?: Person, am?: string): Pick<Punkt, 'erledigt' | 'erledigtVon' | 'erledigtAm'> {
+  const alle = PERSONEN.every((x) => je?.[x]?.wert);
+  if (!alle) return { erledigt: false, erledigtVon: undefined, erledigtAm: undefined };
+  const zuletzt = PERSONEN.map((x) => ({ x, am: je![x]!.am })).sort((a, b) => b.am.localeCompare(a.am))[0];
+  return { erledigt: true, erledigtVon: letzter ?? zuletzt.x, erledigtAm: am ?? zuletzt.am };
+}
+
+/** Hat diese Person ihren Teil erledigt? (bei normalen Punkten: ist der Punkt erledigt?) */
+export function meinTeilErledigt(p: Punkt, ich: Person): boolean {
+  return p.zustaendig === 'jeder' ? !!p.erledigtJe?.[ich]?.wert : !!p.erledigt;
+}
+
+/** Offen und für diese Person bestimmt (ihr zugewiesen, für beide, oder ihr Teil bei „jeder“ fehlt noch). */
+export function fuerMichOffen(p: Punkt, ich: Person): boolean {
+  if (p.zustaendig === 'jeder') return !p.erledigtJe?.[ich]?.wert;
+  return !p.erledigt && (p.zustaendig === ich || p.zustaendig === 'beide');
 }
 
 /** Löschen als Grabstein, damit es beim anderen Handy auch verschwindet. */
@@ -255,7 +283,7 @@ export function wiederverwenden(l: Liste, a: Akteur, ziel: { titel?: string; ber
     kategorieId: ziel.kategorieId === null ? undefined : (ziel.kategorieId ?? l.kategorieId),
     abschnitte: l.abschnitte.map((x) => ({ ...x, id: abschnittIds.get(x.id)! })),
     punkte: sichtbarePunkte(l).map((p) => {
-      const { erledigt: _e, erledigtVon: _ev, erledigtAm: _ea, ...pr } = p;
+      const { erledigt: _e, erledigtVon: _ev, erledigtAm: _ea, erledigtJe: _ej, ...pr } = p;
       return { ...pr, id: a.neueId(), ...neuStempel(a), abschnittId: p.abschnittId ? abschnittIds.get(p.abschnittId) : undefined };
     }),
   };

@@ -1,4 +1,5 @@
-import type { Basis, Liste, PinEintrag, Person, Punkt, Zustand } from '../core/typen';
+import type { Basis, Liste, PinEintrag, Person, ProPerson, Punkt, Zustand } from '../core/typen';
+import { jederGesamt } from './listen';
 import { PERSONEN } from '../core/typen';
 
 // Zusammenführen ohne Server (Muster aus Weltreise/app/src/lib/merge.ts), siehe docs/KONZEPT.md Abschnitt 9.
@@ -24,9 +25,32 @@ export function mergePunkte(a: Punkt[], b: Punkt[]): Punkt[] {
   const aus = new Map(a.map((p) => [p.id, p]));
   for (const p of b) {
     const x = aus.get(p.id);
-    if (!x || neuer(p, x)) aus.set(p.id, p);
+    if (!x) aus.set(p.id, p);
+    else {
+      const gewinner = neuer(p, x) ? p : x;
+      aus.set(p.id, mergeProPerson(gewinner, gewinner === p ? x : p));
+    }
   }
   return [...aus.values()];
+}
+
+/** Je Person die neuere Angabe (Haken bei „jeder“, Bewertung im Vergleich) – so hakt jeder gleichzeitig seinen Teil ab. */
+function mehr<T>(a?: Partial<Record<Person, ProPerson<T>>>, b?: Partial<Record<Person, ProPerson<T>>>) {
+  if (!a && !b) return undefined;
+  const aus: Partial<Record<Person, ProPerson<T>>> = { ...a };
+  for (const x of PERSONEN) if (b?.[x] && (!aus[x] || b[x]!.am > aus[x]!.am)) aus[x] = b[x];
+  return aus;
+}
+
+function mergeProPerson(gewinner: Punkt, anderer: Punkt): Punkt {
+  if (!anderer.erledigtJe && !anderer.bewertung) return gewinner;
+  const r: Punkt = { ...gewinner };
+  const je = mehr(gewinner.erledigtJe, anderer.erledigtJe);
+  if (je) r.erledigtJe = je;
+  const bew = mehr(gewinner.bewertung, anderer.bewertung);
+  if (bew) r.bewertung = bew;
+  if (r.zustaendig === 'jeder') Object.assign(r, jederGesamt(r.erledigtJe));
+  return r;
 }
 
 /** Listenkopf vom Gewinner, Punkte einzeln aus beiden Ständen. */

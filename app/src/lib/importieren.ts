@@ -44,6 +44,8 @@ export function claudeFassung(lokal: Zustand, datei: Zustand, jetzt: string, von
         erledigtVon: a ? a.erledigtVon : p.erledigt ? (p.erledigtVon ?? von) : undefined,
         erledigtAm: a ? a.erledigtAm : p.erledigt ? (p.erledigtAm ?? jetzt) : undefined,
         zustaendig: p.zustaendig ?? a?.zustaendig,
+        erledigtJe: a ? a.erledigtJe : p.erledigtJe,
+        bewertung: a?.bewertung ?? p.bewertung,
         notiz: p.notiz ?? a?.notiz,
       };
     });

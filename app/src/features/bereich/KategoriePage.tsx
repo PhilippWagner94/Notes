@@ -3,7 +3,9 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { EmojiWahl, KategorieZeile, ListeZeile, NeuSheet } from '../../components/Eintraege';
 import { PrivatSchutz } from '../../components/Privat';
 import { weltreiseLink } from '../../lib/verknuepfung';
-import { bestaetige, Button, Card, Empty, List, Page, Section, Sheet, TextField } from '../../components/ui';
+import { bestaetige, Button, Card, Empty, List, Page, Section, Sheet, TextField, useToast } from '../../components/ui';
+import { dateiName, dateiTeilen } from '../../components/teilen';
+import { ics, termineFuer } from '../../lib/faellig';
 import { BEREICH_NAME, type Kategorie } from '../../core/typen';
 import { kategorienIn, listenIn, listenUnter, pfad, tauscheSortierung } from '../../lib/listen';
 import { countdown, datumKurz } from '../../lib/datum';
@@ -26,11 +28,13 @@ function Bearbeiten({ k, onClose }: { k: Kategorie; onClose: () => void }) {
     onClose();
   };
   const anzahl = listenUnter(z, k.id).length;
+  const termine = termineFuer(z, { kategorie: k });
+  const [toast, zeige] = useToast();
   return (
     <Sheet offen onClose={onClose} titel="Kategorie bearbeiten">
       <TextField label="Name" value={name} onChange={setName} />
       <EmojiWahl wert={emoji} onChange={setEmoji} />
-      <TextField label="Stichtag (optional, z. B. Abreise oder Hochzeit)" type="date" value={stichtag} onChange={setStichtag} />
+      <TextField label="Stichtag (optional, z. B. Abreise oder Hochzeit; Fälligkeiten rechnen davon aus)" type="date" value={stichtag} onChange={setStichtag} />
       {stichtag ? <TextField label="Bezeichnung für den Countdown" value={label} onChange={setLabel} placeholder={name} /> : null}
       <div className="btn-row">
         <Button onClick={speichern}>Speichern</Button>
@@ -41,6 +45,19 @@ function Bearbeiten({ k, onClose }: { k: Kategorie; onClose: () => void }) {
           ▼ nach unten
         </Button>
       </div>
+      {termine.length ? (
+        <Button
+          small
+          kind="secondary"
+          onClick={async () => {
+            const t = await dateiTeilen(`${dateiName(k.name)}.ics`, ics(termine, k.name), 'text/calendar', k.name);
+            if (t) zeige(t);
+          }}
+        >
+          📅 {termine.length} Termin{termine.length === 1 ? '' : 'e'} in den Kalender
+        </Button>
+      ) : null}
+      {toast}
       <div className="btn-row" style={{ marginTop: 16 }}>
         <Button
           kind="secondary"

@@ -1,6 +1,6 @@
 # Notizen – Konzept
 
-Stand: 02.12.2026 · Status: Phase 1 bis 3 umgesetzt (Version 0.3.0), siehe `docs/PROJEKT-BACKUP.md`
+Stand: 02.12.2026 · Status: Phase 1 bis 4 und Vergleich umgesetzt (Version 0.4.0), siehe `docs/PROJEKT-BACKUP.md`
 
 Gemeinsame Listen- und Notizen-App für Philipp und Franzi. Einkaufsliste, Checklisten für Urlaub und Hochzeit, Vergleiche (Hausbesichtigung), Merklisten und je ein privater Bereich.
 
@@ -53,10 +53,10 @@ Bereich        Gemeinsam · Philipp privat · Franzi privat
 
 | Typ | Wofür | Besonderheiten |
 |---|---|---|
-| **Checkliste** | Urlaub, Ausflüge, Hochzeit, To-dos, Umzug | Abschnitte, optional Fälligkeit (fest oder relativ zu einem Stichtag), zuständig (Philipp/Franzi/beide, beim Eintippen mit „@franzi“), Notiz pro Punkt |
+| **Checkliste** | Urlaub, Ausflüge, Hochzeit, To-dos, Umzug | Abschnitte, optional Fälligkeit (fest oder relativ zu einem Stichtag), zuständig (Philipp/Franzi/beide = einer reicht/jeder = beide müssen abhaken, beim Eintippen mit „@franzi“, „@beide“, „@jeder“), Notiz pro Punkt |
 | **Einkaufsliste** | Einkauf | Menge, Gruppe (feste Liste in Einkaufsreihenfolge: Obst, Gemüse, Brot, Fleisch, Wurst, Käse, Joghurt, Müsli, Backen, Süßes, Tee, Reis, Nudeln, Würzen & Fertiges, Konserven, Hygiene, Salzgebäck, Tiefkühl, Getränke, Sonstiges – `data/einkauf.ts`), Erledigtes rutscht nach unten, „Erledigte leeren“, Vorschläge aus früheren Einkäufen nach Häufigkeit |
 | **Notiz** | Freitext | einfaches Markdown (Überschriften, Listen, fett) |
-| **Vergleich** | Hausbesichtigung, Angebote vergleichen | Felder pro Liste (Text, Zahl, Euro, Ja/Nein, Sterne), jeder Eintrag füllt dieselben Felder, Bewertung pro Person (0–3), Ansicht nebeneinander, beste Bewertung oben |
+| **Vergleich** | Hausbesichtigung, Angebote, Locations | Felder pro Liste (Text, Zahl mit Einheit, Euro, ja/nein; „mehr“ oder „weniger ist besser“), jedes Objekt füllt dieselben Felder, 0–3 Sterne pro Person, ❤️ ab je 2, Tabelle nebeneinander mit hervorgehobenen Bestwerten, beste Bewertung oben, Objekt mit Besichtigungs-Checkliste verbunden |
 | **Merkliste** | Filme, Serien, Restaurants, Bücher, Ausflugsziele, „Was wir machen wollen“ | optional Link, Bewertung pro Person mit ❤️ **Match** (beide ≥ 2), „gemacht am“ mit kurzer Erinnerung |
 | **Anschaffung** | Möbel, Technik, Haushalt | Preis, Link, Priorität, Abstimmung pro Person, Summe offen/gekauft |
 | **Wunschzettel** | eigene Wünsche für Geburtstag/Weihnachten | liegt im gemeinsamen Bereich und gehört einer Person. Die andere kann einen Wunsch **reservieren**, die Besitzerin bzw. der Besitzer sieht die Reservierung nicht |

@@ -20,7 +20,9 @@ app/src/
   lib/einkauf.ts       Menge lesen, Gruppe raten (Verlauf vor Stichwörtern), Ansicht, Vorschläge, Erledigte leeren
   lib/vorlagen.ts      Liste/Kategorie aus Vorlage, Vorschläge aus Vorlage und früheren Listen
   lib/importieren.ts   Claude-Datei als neueste Fassung (Haken und eigene Punkte bleiben), Vorschauzeilen
-  lib/verknuepfung.ts  Weltreise-Links: Ziel finden, Ausflüge-Ort, Rücklink, offene Punkte je Reise
+  lib/verknuepfung.ts  Weltreise-Links: Ziel finden, Ausflüge-Ort, Rücklink, offene Punkte je Reise, Vorschläge zum Verbinden
+  lib/vergleich.ts     Vergleichsliste: Werte, Bewertung pro Person, Tabelle mit Bestwerten, Felder
+  lib/faellig.ts       Fälligkeiten (fest/relativ zum Stichtag), Fällig-Ansicht, .ics-Export
   lib/merge.ts         Zusammenführen (Punkte einzeln, Grabsteine; `pins` nur noch für alte Stände)
   lib/githubSync.ts    lesen → zusammenführen → schreiben mit sha
   lib/datei.ts         Dateiformat *.notizen.json
@@ -81,6 +83,13 @@ app/src/
 - Jetzt schlägt die Seite zuerst eine passende vorhandene Kategorie vor (gemeinsame Wörter im Namen) und danach die passende Liste (gleiches Datum im Titel, sonst gemeinsame Wörter). Zusätzlich Auswahl jeder anderen Kategorie bzw. Liste. Erst danach „neu anlegen“.
 - **Learning:** Verknüpfung über IDs ist robust, aber alte Daten ohne ID brauchen einen Weg, sich nachträglich zu verbinden. Namen müssen dafür nicht gleich sein.
 
+### 0.4.0 – „Jeder für sich“, Vergleich, Phase 4 (02.12.2026)
+- **„Jeder für sich“** (Wunsch Philipp, z. B. Reisepass prüfen): `@jeder` bzw. Auswahl im Punkt. Jeder hakt nur seinen Teil ab (`erledigtJe` mit Zeitstempel pro Person, beim Abgleich pro Person zusammengeführt), erledigt erst mit beiden Haken. Startseite zeigt den Punkt, solange der eigene Teil fehlt.
+- **Vergleich** (Wunsch Philipp, Hausbesichtigung): Listentyp mit Feldern, Werten, 0–3 Sternen pro Person (pro Person zusammengeführt), ❤️ ab je 2, Tabelle nebeneinander mit Bestwerten (grün). Neues Objekt legt auf Wunsch eine Besichtigungs-Checkliste an und verbindet sie. Vorlagen „Häuser vergleichen“ und „Vergleich“, Kategorie-Vorlage „Haussuche“.
+- **Phase 4**: Fälligkeit pro Punkt fest oder relativ zum Stichtag der Kategorie; Abschnitte können einen Abstand haben (Hochzeitsvorlage: 12/9/6/3/1 Monate, 1 Woche, am Tag, 2 Wochen danach), neue Punkte erben ihn. Startseite „📅 Fällig (nächste 14 Tage)“ inklusive Überfälligem. Kalender-Export (.ics) für eine Liste oder eine ganze Kategorie inklusive Stichtag.
+- 66 Tests, Browser-Test mit zwei Handys.
+
 ### Offen / nächste Schritte
 - Weltreise-Seite umbauen (Prompt an den Weltreise-Chat), danach auf Franzis iPhone testen, ob Links zwischen den Apps funktionieren.
-- Phase 4: Fälligkeiten, Startseite „Fällig“, Hochzeitsliste gemeinsam füllen, .ics-Export. Vorher auf dem iPhone prüfen, wie sich Links zwischen zwei Home-Bildschirm-Apps verhalten.
+- Hochzeitsliste gemeinsam füllen (Inhalt als private Importdatei, Datum nur in der App).
+- Phase 5/6: Merkliste mit Match, Anschaffungen, Wunschzettel mit Reservierung, wiederkehrende Haushaltsaufgaben, Essensplan. Vorher auf dem iPhone prüfen, wie sich Links zwischen zwei Home-Bildschirm-Apps verhalten.

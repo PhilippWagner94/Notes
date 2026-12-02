@@ -1,4 +1,4 @@
-import type { ListenTyp } from '../core/typen';
+import type { Feld, ListenTyp } from '../core/typen';
 
 // Allgemeine Vorlagen ohne persönliche Daten (docs/KONZEPT.md Abschnitt 5).
 // Persönliche Inhalte (Karibik, Hochzeit) kommen als private Importdatei, nie hierher.
@@ -12,7 +12,10 @@ export interface ListenVorlage {
   beschreibung: string;
   /** Punkte ohne Abschnitt */
   punkte?: string[];
-  abschnitte?: { titel: string; punkte: string[] }[];
+  /** `tageVorStichtag`: Punkte in diesem Abschnitt sind so viele Tage vor dem Stichtag der Kategorie fällig */
+  abschnitte?: { titel: string; punkte: string[]; tageVorStichtag?: number }[];
+  /** Vergleich: Felder */
+  felder?: Omit<Feld, 'id'>[];
 }
 
 export interface KategorieVorlage {
@@ -154,17 +157,46 @@ export const LISTEN_VORLAGEN: ListenVorlage[] = [
     titel: 'Hochzeit',
     emoji: '💍',
     typ: 'checkliste',
-    beschreibung: 'Gerüst nach Zeitabstand, den Inhalt baut ihr selbst',
+    beschreibung: 'Gerüst nach Zeitabstand mit Fälligkeiten ab dem Stichtag der Kategorie, den Inhalt baut ihr selbst',
     abschnitte: [
-      { titel: '12 Monate vorher', punkte: [] },
-      { titel: '9 Monate vorher', punkte: [] },
-      { titel: '6 Monate vorher', punkte: [] },
-      { titel: '3 Monate vorher', punkte: [] },
-      { titel: '1 Monat vorher', punkte: [] },
-      { titel: 'Letzte Woche', punkte: [] },
-      { titel: 'Am Tag', punkte: [] },
-      { titel: 'Danach', punkte: [] },
+      { titel: '12 Monate vorher', punkte: [], tageVorStichtag: 365 },
+      { titel: '9 Monate vorher', punkte: [], tageVorStichtag: 270 },
+      { titel: '6 Monate vorher', punkte: [], tageVorStichtag: 180 },
+      { titel: '3 Monate vorher', punkte: [], tageVorStichtag: 90 },
+      { titel: '1 Monat vorher', punkte: [], tageVorStichtag: 30 },
+      { titel: 'Letzte Woche', punkte: [], tageVorStichtag: 7 },
+      { titel: 'Am Tag', punkte: [], tageVorStichtag: 0 },
+      { titel: 'Danach', punkte: [], tageVorStichtag: -14 },
     ],
+  },
+  {
+    id: 'haus-vergleich',
+    titel: 'Häuser vergleichen',
+    emoji: '⚖️',
+    typ: 'vergleich',
+    beschreibung: 'Objekte mit Preis, Fläche, Zimmern usw. nebeneinander, jeder bewertet',
+    felder: [
+      { name: 'Ort/Lage', art: 'text' },
+      { name: 'Kaufpreis', art: 'euro', besser: 'niedrig' },
+      { name: 'Wohnfläche', art: 'zahl', einheit: 'm²', besser: 'hoch' },
+      { name: 'Grundstück', art: 'zahl', einheit: 'm²', besser: 'hoch' },
+      { name: 'Zimmer', art: 'zahl', besser: 'hoch' },
+      { name: 'Baujahr', art: 'zahl', besser: 'hoch' },
+      { name: 'Heizung', art: 'text' },
+      { name: 'Energieklasse', art: 'text' },
+      { name: 'Nebenkosten/Monat', art: 'euro', besser: 'niedrig' },
+      { name: 'Garten', art: 'janein', besser: 'hoch' },
+      { name: 'Garage/Stellplatz', art: 'janein', besser: 'hoch' },
+      { name: 'Weg zur Arbeit', art: 'zahl', einheit: 'min', besser: 'niedrig' },
+    ],
+  },
+  {
+    id: 'vergleich',
+    titel: 'Vergleich',
+    emoji: '⚖️',
+    typ: 'vergleich',
+    beschreibung: 'leerer Vergleich, Felder selbst anlegen (z. B. Angebote, Locations)',
+    felder: [{ name: 'Preis', art: 'euro', besser: 'niedrig' }],
   },
   {
     id: 'geschenkideen',
@@ -221,6 +253,13 @@ export const KATEGORIE_VORLAGEN: KategorieVorlage[] = [
     beschreibung: 'wie Reise, plus Kreuzfahrt-Checkliste',
     listen: ['urlaub-vorbereitung', 'packliste', 'kreuzfahrt'],
     unterkategorien: [{ name: 'Ausflüge', emoji: '🗺️', listen: [] }],
+  },
+  {
+    id: 'haussuche',
+    name: 'Haussuche',
+    emoji: '🏠',
+    beschreibung: 'Vergleich der Häuser; pro Besichtigung kommt eine Checkliste dazu',
+    listen: ['haus-vergleich'],
   },
   {
     id: 'umzug',

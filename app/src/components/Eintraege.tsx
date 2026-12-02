@@ -131,7 +131,9 @@ export function NeuSheet({
       const ziel = { bereich, ...(kategorie ? { kategorieId: kategorie.id } : {}) };
       const l = vorlage
         ? listeAusVorlageAnlegen(vorlage, { ...ziel, titel: fertigName, emoji })
-        : listeAnlegen({ ...ziel, titel: fertigName, typ: wahl.slice(5) as ListenTyp, emoji });
+        : wahl === 'leer:vergleich'
+          ? listeAusVorlageAnlegen(listenVorlage('vergleich')!, { ...ziel, titel: fertigName, emoji })
+          : listeAnlegen({ ...ziel, titel: fertigName, typ: wahl.slice(5) as ListenTyp, emoji });
       nav(`/l/${l.id}`);
     }
     setName('');
@@ -139,7 +141,7 @@ export function NeuSheet({
     onClose();
   };
 
-  const leer: ListenTyp[] = ['checkliste', 'einkauf', 'notiz'];
+  const leer: ListenTyp[] = ['checkliste', 'einkauf', 'notiz', 'vergleich'];
   return (
     <Sheet offen={offen} onClose={onClose} titel="Neu anlegen">
       {kategorieErlaubt ? (
@@ -179,7 +181,7 @@ export function NeuSheet({
           </div>
           <div className="muted small">Aus Vorlage</div>
           <div className="chips">
-            {LISTEN_VORLAGEN.filter((v) => v.id !== 'einkauf' && v.id !== 'todo').map((v) => (
+            {LISTEN_VORLAGEN.filter((v) => !['einkauf', 'todo', 'vergleich'].includes(v.id)).map((v) => (
               <button key={v.id} className={`chip-btn ${wahl === `vorlage:${v.id}` ? 'on' : ''}`} onClick={() => setWahl(`vorlage:${v.id}`)}>
                 {v.emoji} {v.titel}
               </button>

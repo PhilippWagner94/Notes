@@ -4,9 +4,13 @@ import { EmojiWahl } from '../../components/Eintraege';
 import { PrivatSchutz } from '../../components/Privat';
 import { weltreiseLink } from '../../lib/verknuepfung';
 import { Einkauf } from './Einkauf';
+import { Vergleich } from './Vergleich';
 import { vorschlaegeFuer, vorschlaegeUebernehmen, type Vorschlag } from '../../lib/vorlagen';
-import { bestaetige, Button, Card, Check, ChipAuswahl, Empty, Page, SelectField, Sheet, TextArea, TextField } from '../../components/ui';
-import { BEREICH_NAME, FARBE, NAME, TYP_INFO, type Abschnitt, type BereichId, type Liste, type Person, type Punkt } from '../../core/typen';
+import { bestaetige, Button, Card, Check, ChipAuswahl, Empty, NumberField, Page, SelectField, Sheet, TextArea, TextField, useToast } from '../../components/ui';
+import { dateiName, dateiTeilen } from '../../components/teilen';
+import { abstandText, faelligAm, heuteIso, ics, plusTage, stichtagFuer, termineFuer } from '../../lib/faellig';
+import { datumKurz } from '../../lib/datum';
+import { BEREICH_NAME, FARBE, NAME, TYP_INFO, type Abschnitt, type BereichId, type Liste, type Person, type Punkt, type Zustaendig as ZustaendigTyp, PERSONEN } from '../../core/typen';
 import {
   abhaken,
   abschnittEntfernen,
@@ -23,16 +27,39 @@ import {
   punktLoeschen,
   punktVerschieben,
   tauscheSortierung,
+  meinTeilErledigt,
   wiederverwenden,
   zuweisungLesen,
 } from '../../lib/listen';
 import { akteur, listeAendern, listeLoeschen, listenSpeichern, listeSetzen, useDaten, useEinstellungen } from '../../store/store';
 
 /** Kleine Marke „👤 Franzi“ in der Farbe der Person */
-export function Zustaendig({ wer }: { wer: Person | 'beide' }) {
+export function Zustaendig({ wer }: { wer: ZustaendigTyp }) {
+  const person = wer !== 'beide' && wer !== 'jeder';
   return (
-    <span className="zustaendig" style={wer === 'beide' ? undefined : { color: FARBE[wer], borderColor: FARBE[wer] }}>
-      👤 {wer === 'beide' ? 'Beide' : NAME[wer]}
+    <span className="zustaendig" style={person ? { color: FARBE[wer], borderColor: FARBE[wer] } : undefined}>
+      {wer === 'jeder' ? '👥 Jeder für sich' : `👤 ${wer === 'beide' ? 'Beide' : NAME[wer]}`}
+    </span>
+  );
+}
+
+/** „📅 14.07.2027“, rot wenn überfällig */
+function FaelligMarke({ p, stichtag }: { p: Punkt; stichtag?: string }) {
+  const d = faelligAm(p, stichtag);
+  if (!d || p.erledigt) return null;
+  const heute = heuteIso();
+  return <span className={`small faellig ${d < heute ? 'ueber' : d <= plusTage(heute, 7) ? 'bald' : ''}`}>📅 {datumKurz(d)}</span>;
+}
+
+/** Stand pro Person bei „jeder“: „✓ Philipp · ○ Franzi“ */
+function JederStand({ p }: { p: Punkt }) {
+  return (
+    <span className="small jeder-stand">
+      {PERSONEN.map((x) => (
+        <span key={x} style={{ color: FARBE[x] }}>
+          {p.erledigtJe?.[x]?.wert ? '✓' : '○'} {NAME[x]}
+        </span>
+      ))}
     </span>
   );
 }
@@ -63,21 +90,27 @@ function NeuerPunkt({ onAdd, platzhalter = 'Neuer Punkt' }: { onAdd: (t: string)
   );
 }
 
-function PunktZeile({ l, p, onBearbeiten }: { l: Liste; p: Punkt; onBearbeiten: () => void }) {
+function PunktZeile({ l, p, onBearbeiten, stichtag }: { l: Liste; p: Punkt; onBearbeiten: () => void; stichtag?: string }) {
+  const { ich } = useEinstellungen();
+  const jeder = p.zustaendig === 'jeder';
+  const meins = ich ? meinTeilErledigt(p, ich) : !!p.erledigt;
   return (
     <div className={`haken ${p.erledigt ? 'erledigt' : ''}`} style={{ borderLeftColor: FARBE[p.erstelltVon] }}>
       <label className="haken-label">
         <input
           type="checkbox"
-          checked={!!p.erledigt}
-          style={{ accentColor: p.erledigtVon ? FARBE[p.erledigtVon] : undefined }}
+          checked={jeder ? meins : !!p.erledigt}
+          style={{ accentColor: jeder && ich ? FARBE[ich] : p.erledigtVon ? FARBE[p.erledigtVon] : undefined }}
+          aria-label={jeder ? 'Mein Teil erledigt' : 'Erledigt'}
           onChange={(e) => listeAendern(l.id, (x, a) => abhaken(x, a, p.id, e.target.checked))}
         />
         <span>
           <span className="punkt-text">{p.text}</span>
+          {jeder ? <JederStand p={p} /> : null}
           {p.notiz ? <span className="small muted punkt-notiz">{p.notiz}</span> : null}
           {p.zustaendig && !p.erledigt ? <Zustaendig wer={p.zustaendig} /> : null}
-          {p.erledigt && p.erledigtVon ? (
+          <FaelligMarke p={p} stichtag={stichtag} />
+          {p.erledigt && p.erledigtVon && !jeder ? (
             <span className="small punkt-wer" style={{ color: FARBE[p.erledigtVon] }}>
               ✓ {NAME[p.erledigtVon]}
             </span>
@@ -91,14 +124,18 @@ function PunktZeile({ l, p, onBearbeiten }: { l: Liste; p: Punkt; onBearbeiten: 
   );
 }
 
-function PunktSheet({ l, p, onClose }: { l: Liste; p: Punkt; onClose: () => void }) {
+function PunktSheet({ l, p, onClose, stichtag }: { l: Liste; p: Punkt; onClose: () => void; stichtag?: string }) {
   const [text, setText] = useState(p.text);
   const [notiz, setNotiz] = useState(p.notiz ?? '');
   const [abschnitt, setAbschnitt] = useState(p.abschnittId ?? '');
-  const [wer, setWer] = useState<Person | 'beide' | ''>(p.zustaendig ?? '');
+  const [wer, setWer] = useState<ZustaendigTyp | ''>(p.zustaendig ?? '');
+  const [faelligArt, setFaelligArt] = useState<'' | 'datum' | 'relativ'>(!p.faellig ? '' : typeof p.faellig === 'string' ? 'datum' : 'relativ');
+  const [datum, setDatum] = useState(typeof p.faellig === 'string' ? p.faellig : (faelligAm(p, stichtag) ?? ''));
+  const [tage, setTage] = useState<number | undefined>(typeof p.faellig === 'object' ? p.faellig.tageVorStichtag : 30);
+  const faellig: Punkt['faellig'] = faelligArt === 'datum' && datum ? datum : faelligArt === 'relativ' && tage !== undefined ? { tageVorStichtag: tage } : undefined;
   const speichern = () => {
     listeAendern(l.id, (x, a) =>
-      punktAendern(x, a, p.id, { text: text.trim() || p.text, notiz: notiz.trim() || undefined, abschnittId: abschnitt || undefined, zustaendig: wer || undefined }),
+      punktAendern(x, a, p.id, { text: text.trim() || p.text, notiz: notiz.trim() || undefined, abschnittId: abschnitt || undefined, zustaendig: wer || undefined, faellig }),
     );
     onClose();
   };
@@ -107,11 +144,34 @@ function PunktSheet({ l, p, onClose }: { l: Liste; p: Punkt; onClose: () => void
       <TextField label="Text" value={text} onChange={setText} />
       <TextArea label="Notiz (optional)" value={notiz} onChange={setNotiz} rows={2} />
       <div className="muted small">Zuständig</div>
-      <ChipAuswahl<Person | 'beide' | ''>
+      <ChipAuswahl<ZustaendigTyp | ''>
         wert={wer}
         onChange={setWer}
-        optionen={[{ value: '', label: 'niemand' }, { value: 'philipp', label: NAME.philipp }, { value: 'franzi', label: NAME.franzi }, { value: 'beide', label: 'Beide' }]}
+        optionen={[
+          { value: '', label: 'niemand' },
+          { value: 'philipp', label: NAME.philipp },
+          { value: 'franzi', label: NAME.franzi },
+          { value: 'beide', label: 'Beide (einer reicht)' },
+          { value: 'jeder', label: 'Jeder für sich' },
+        ]}
       />
+      <div className="muted small">Fällig</div>
+      <ChipAuswahl<'' | 'datum' | 'relativ'>
+        wert={faelligArt}
+        onChange={setFaelligArt}
+        optionen={[
+          { value: '', label: 'kein Termin' },
+          { value: 'datum', label: 'am Datum' },
+          ...(stichtag ? [{ value: 'relativ' as const, label: 'vor dem Stichtag' }] : []),
+        ]}
+      />
+      {faelligArt === 'datum' ? <TextField label="Datum" type="date" value={datum} onChange={setDatum} /> : null}
+      {faelligArt === 'relativ' && stichtag ? (
+        <>
+          <NumberField label="Tage vor dem Stichtag (negativ = danach)" value={tage} onChange={setTage} />
+          <div className="muted small">{tage !== undefined ? `= ${datumKurz(faelligAm({ faellig: { tageVorStichtag: tage } }, stichtag)!)}, wandert mit, wenn sich der Stichtag ändert` : ''}</div>
+        </>
+      ) : null}
       {l.abschnitte.length ? (
         <SelectField
           label="Abschnitt"
@@ -152,20 +212,28 @@ function PunktSheet({ l, p, onClose }: { l: Liste; p: Punkt; onClose: () => void
   );
 }
 
-function AbschnittKopf({ l, s }: { l: Liste; s: Abschnitt }) {
+function AbschnittKopf({ l, s, stichtag }: { l: Liste; s: Abschnitt; stichtag?: string }) {
   const [offen, setOffen] = useState(false);
   const [titel, setTitel] = useState(s.titel);
+  const [abstand, setAbstand] = useState<number | undefined>(s.tageVorStichtag);
   return (
     <>
       <button className="abschnitt-kopf" onClick={() => setOffen(true)}>
-        {s.titel} <span className="stift">✎</span>
+        {s.titel}
+        {s.tageVorStichtag !== undefined && stichtag ? <span className="abschnitt-datum"> · bis {datumKurz(plusTage(stichtag, -s.tageVorStichtag))}</span> : null}{' '}
+        <span className="stift">✎</span>
       </button>
       <Sheet offen={offen} onClose={() => setOffen(false)} titel="Abschnitt">
         <TextField label="Titel" value={titel} onChange={setTitel} />
+        <NumberField label="Fällig: Tage vor dem Stichtag der Kategorie (optional, für neue Punkte)" value={abstand} onChange={setAbstand} />
+        {abstand !== undefined ? <div className="muted small">{abstandText(abstand)}{stichtag ? ` = ${datumKurz(plusTage(stichtag, -abstand))}` : ' (Stichtag in der Kategorie eintragen)'}</div> : null}
         <div className="btn-row">
           <Button
             onClick={() => {
-              listeAendern(l.id, (x, a) => abschnittUmbenennen(x, a, s.id, titel));
+              listeAendern(l.id, (x, a) => ({
+                ...abschnittUmbenennen(x, a, s.id, titel),
+                abschnitte: abschnittUmbenennen(x, a, s.id, titel).abschnitte.map((y) => (y.id === s.id ? { ...y, tageVorStichtag: abstand } : y)),
+              }));
               setOffen(false);
             }}
           >
@@ -239,18 +307,22 @@ function VorschlagSheet({ l, vorschlaege, onClose }: { l: Liste; vorschlaege: Vo
 
 function Checkliste({ l }: { l: Liste }) {
   const { ich } = useEinstellungen();
+  const z = useDaten();
   const [ausblenden, setAusblenden] = useState(false);
   const [filter, setFilter] = useState<'alle' | 'meine'>('alle');
   const nurMeine = filter === 'meine';
   const mitZuweisung = l.punkte.some((p) => !p.geloescht && p.zustaendig);
+  const stichtag = stichtagFuer(z, l)?.datum;
   const hinzufuegen = (t: string, abschnittId?: string) => {
     const { text, zustaendig } = zuweisungLesen(t);
-    listeAendern(l.id, (x, a) => punktHinzufuegen(x, a, text, abschnittId, zustaendig ? { zustaendig } : {}));
+    const abstand = l.abschnitte.find((s) => s.id === abschnittId)?.tageVorStichtag;
+    listeAendern(l.id, (x, a) =>
+      punktHinzufuegen(x, a, text, abschnittId, { ...(zustaendig ? { zustaendig } : {}), ...(abstand !== undefined ? { faellig: { tageVorStichtag: abstand } } : {}) }),
+    );
   };
   const [punkt, setPunkt] = useState<Punkt | null>(null);
   const [neuerAbschnitt, setNeuerAbschnitt] = useState<string | null>(null);
   const [vorschlagOffen, setVorschlagOffen] = useState(false);
-  const z = useDaten();
   const vorschlaege = useMemo(() => (ich ? vorschlaegeFuer(z, l, ich) : []), [z, l, ich]);
   const f = fortschritt(l);
   const gruppen = nachAbschnitten(l);
@@ -272,12 +344,12 @@ function Checkliste({ l }: { l: Liste }) {
       ) : null}
       {gruppen.map((g, i) => (
         <div key={g.abschnitt?.id ?? `ohne${i}`} className="abschnitt">
-          {g.abschnitt ? <AbschnittKopf l={l} s={g.abschnitt} /> : null}
+          {g.abschnitt ? <AbschnittKopf l={l} s={g.abschnitt} stichtag={stichtag} /> : null}
           <div className="haken-liste">
             {g.punkte
-              .filter((p) => (!ausblenden || !p.erledigt) && (!nurMeine || p.zustaendig === ich || p.zustaendig === 'beide'))
+              .filter((p) => (!ausblenden || !p.erledigt) && (!nurMeine || p.zustaendig === ich || p.zustaendig === 'beide' || p.zustaendig === 'jeder'))
               .map((p) => (
-                <PunktZeile key={p.id} l={l} p={p} onBearbeiten={() => setPunkt(p)} />
+                <PunktZeile key={p.id} l={l} p={p} stichtag={stichtag} onBearbeiten={() => setPunkt(p)} />
               ))}
             <NeuerPunkt platzhalter={i === 0 ? 'Neuer Punkt (z. B. „… @franzi“)' : undefined} onAdd={(t) => hinzufuegen(t, g.abschnitt?.id)} />
           </div>
@@ -311,7 +383,7 @@ function Checkliste({ l }: { l: Liste }) {
         </form>
       )}
       {vorschlagOffen ? <VorschlagSheet l={l} vorschlaege={vorschlaege} onClose={() => setVorschlagOffen(false)} /> : null}
-      {punkt ? <PunktSheet l={l} p={l.punkte.find((x) => x.id === punkt.id) ?? punkt} onClose={() => setPunkt(null)} /> : null}
+      {punkt ? <PunktSheet l={l} p={l.punkte.find((x) => x.id === punkt.id) ?? punkt} stichtag={stichtag} onClose={() => setPunkt(null)} /> : null}
     </>
   );
 }
@@ -371,6 +443,8 @@ function ListeBearbeiten({ l, onClose }: { l: Liste; onClose: () => void }) {
     ]),
   ]);
   const geschwister = listenIn(z, l.bereich, l.kategorieId, !!l.archiviert);
+  const termine = termineFuer(z, { liste: l });
+  const [toast, zeige] = useToast();
   const zurueck = l.kategorieId ? `/k/${l.kategorieId}` : `/b/${l.bereich}`;
   const speichern = () => {
     const [bereich, kat] = ort.split('|');
@@ -379,6 +453,7 @@ function ListeBearbeiten({ l, onClose }: { l: Liste; onClose: () => void }) {
   };
   return (
     <Sheet offen onClose={onClose} titel={`${TYP_INFO[l.typ].label} bearbeiten`}>
+      {toast}
       <TextField label="Titel" value={titel} onChange={setTitel} />
       <EmojiWahl wert={emoji} onChange={setEmoji} />
       <SelectField label="Ort" value={ort} onChange={setOrt} options={orte} />
@@ -392,6 +467,18 @@ function ListeBearbeiten({ l, onClose }: { l: Liste; onClose: () => void }) {
           ▼ nach unten
         </Button>
       </div>
+      {termine.length ? (
+        <Button
+          small
+          kind="secondary"
+          onClick={async () => {
+            const t = await dateiTeilen(`${dateiName(l.titel)}.ics`, ics(termine, l.titel), 'text/calendar', l.titel);
+            if (t) zeige(t);
+          }}
+        >
+          📅 {termine.length} Termin{termine.length === 1 ? '' : 'e'} in den Kalender
+        </Button>
+      ) : null}
       <div className="btn-row" style={{ marginTop: 16 }}>
         {l.typ !== 'notiz' ? (
           <Button
@@ -455,7 +542,7 @@ function Inhalt({ l }: { l: Liste }) {
         ) : null}
       </div>
       {l.archiviert ? <Card kind="warn">Archiviert. Zum Weiterbenutzen „✎ › Aus dem Archiv holen“ oder „Als neue Liste wiederverwenden“.</Card> : null}
-      {l.typ === 'notiz' ? <Notiz l={l} /> : l.typ === 'einkauf' ? <Einkauf l={l} /> : <Checkliste l={l} />}
+      {l.typ === 'notiz' ? <Notiz l={l} /> : l.typ === 'einkauf' ? <Einkauf l={l} /> : l.typ === 'vergleich' ? <Vergleich l={l} /> : <Checkliste l={l} />}
       {bearbeiten ? <ListeBearbeiten l={l} onClose={() => setBearbeiten(false)} /> : null}
     </Page>
   );

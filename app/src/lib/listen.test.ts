@@ -200,3 +200,16 @@ describe('Zuweisen', () => {
     expect(zugewiesen(z, 'philipp').map((x) => x.punkt.text)).toEqual(['Fehler melden']);
   });
 });
+
+describe('jeder einzeln', () => {
+  it('@jeder lesen, für mich offen bis mein Teil erledigt', () => {
+    expect(zuweisungLesen('Reisepass prüfen @jeder')).toEqual({ text: 'Reisepass prüfen', zustaendig: 'jeder' });
+    const a = akteur('franzi');
+    let l = punktHinzufuegen(liste('l'), a, 'Reisepass prüfen', undefined, { zustaendig: 'jeder' });
+    l = abhaken(l, a, l.punkte[0].id, true);
+    const z = zustand({ listen: [l] });
+    expect(zugewiesen(z, 'franzi')).toEqual([]);
+    expect(zugewiesen(z, 'philipp').map((x) => x.punkt.text)).toEqual(['Reisepass prüfen']);
+    expect(fortschritt(l)).toEqual({ erledigt: 0, gesamt: 1 });
+  });
+});
