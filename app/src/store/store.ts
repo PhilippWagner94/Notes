@@ -143,8 +143,11 @@ export function listenSpeichern(...ls: Liste[]) {
 export function listeAendern(id: string, f: (l: Liste, a: Akteur) => Liste) {
   const l = daten.listen.find((x) => x.id === id);
   if (!l) return;
-  const neu = f(l, akteur());
-  if (neu !== l) listenSpeichern(neu);
+  const a = akteur();
+  const neu = f(l, a);
+  if (neu === l) return;
+  // Sicherung: Ohne neuen Zeitstempel würde die Änderung beim Abgleich verlieren (Fehler bei Notizen, 03.12.2026)
+  listenSpeichern(neu.geaendert === l.geaendert ? { ...neu, geaendert: a.jetzt, geaendertVon: a.ich } : neu);
 }
 
 /** Kopfdaten ändern (Titel, Anheften, Archiv, Verschieben). */

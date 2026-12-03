@@ -403,7 +403,7 @@ function Notiz({ l }: { l: Liste }) {
     if (offen.current !== null) {
       const t = offen.current;
       offen.current = null;
-      listeAendern(l.id, (x) => (x.text === t ? x : { ...x, text: t }));
+      listeAendern(l.id, (x, a) => (x.text === t ? x : { ...x, text: t, geaendert: a.jetzt, geaendertVon: a.ich }));
     }
   };
   useEffect(() => sichern, []);

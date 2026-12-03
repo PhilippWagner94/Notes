@@ -89,6 +89,12 @@ app/src/
 - **Phase 4**: Fälligkeit pro Punkt fest oder relativ zum Stichtag der Kategorie; Abschnitte können einen Abstand haben (Hochzeitsvorlage: 12/9/6/3/1 Monate, 1 Woche, am Tag, 2 Wochen danach), neue Punkte erben ihn. Startseite „📅 Fällig (nächste 14 Tage)“ inklusive Überfälligem. Kalender-Export (.ics) für eine Liste oder eine ganze Kategorie inklusive Stichtag.
 - 66 Tests, Browser-Test mit zwei Handys.
 
+### 0.4.1 – Fehler: Notiztext kam nicht an (03.12.2026)
+- Ursache: Die Notiz-Ansicht speicherte den Text ohne neuen Zeitstempel `geaendert`. Beim Zusammenführen gewinnt die neuere Fassung, bei Gleichstand die lokale, also behielt jedes Handy seinen Text. Neue Notizen kamen an, weil sie neu waren.
+- Lösung: Zeitstempel in der Notiz setzen, dazu Sicherung in `store.listeAendern`: Ändert sich eine Liste ohne neuen Zeitstempel, setzt der Speicher ihn selbst. Test `store/store.test.ts`.
+- **Learning:** Jede Änderung braucht einen neuen Zeitstempel, sonst „gewinnt“ sie beim Abgleich nie. Am besten zentral im Speicher absichern statt in jeder Ansicht.
+- Grenze: Schreiben beide gleichzeitig in **dieselbe** Notiz, gewinnt die zuletzt gespeicherte Fassung des ganzen Textes (bei Listen wird dagegen jeder Punkt einzeln abgeglichen).
+
 ### Hochzeits-Datei (02.12.2026, privat)
 - `hochzeit.notizen.json` an Philipp geschickt (nicht im Repo, Datum und Inhalte nur dort und in der App): Kategorie „Hochzeit“ mit Stichtag, Liste „Checkliste“ (Abschnitte mit Abständen, eigene Punkte von Philipp plus Vorschläge zum Ausdünnen), „Gästeliste“ (leer, Abschnitte), „Dienstleister vergleichen“ (Vergleich).
 - IDs: `hochzeit-<liste>-<nr>`, Abschnitte `hochzeit-<liste>-a<nr>`. Neue Fassungen mit denselben IDs, neue Punkte mit neuen Nummern.
